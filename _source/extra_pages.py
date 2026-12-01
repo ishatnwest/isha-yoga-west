@@ -10,7 +10,8 @@ PRIV_PATH = "privacy/"
 PUBLISHED = "2026-12-01"
 
 IK_SOURCES = [("Isha Kriya – Isha Foundation (English)", "https://isha.sadhguru.org/in/en/yoga-meditation/yoga-program-for-beginners/isha-kriya-meditation"),
-              ("குறிப்புகளுடன் கூடிய தியானம் – ஈஷா க்ரியா (தமிழ்)", "https://isha.sadhguru.org/ta/sadhguru/mission/kuripugaludan-koodiya-dhyanam")]
+              ("குறிப்புகளுடன் கூடிய தியானம் – ஈஷா க்ரியா (தமிழ்)", "https://isha.sadhguru.org/ta/sadhguru/mission/kuripugaludan-koodiya-dhyanam"),
+              ("ஈஷா கிரியா செய்வதால் என்னென்ன பலன்கள்? (தமிழ், வீடியோக்களுடன்)", "https://isha.sadhguru.org/ta/blog/article/isha-kriya-seivathal-ennenna-palangal")]
 SK_SOURCES = [("Surya Kriya – Isha Foundation", "https://isha.sadhguru.org/yoga-meditation/in/en/surya-kriya"),
               ("Classical Yoga: Surya Kriya and Surya Shakti – Isha Foundation", "https://isha.sadhguru.org/in/en/wisdom/article/classical-yoga-surya-kriya-and-surya-shakti"),
               ("மீண்டும் உயிர் பெறும் சூரியக் கிரியா – சத்குரு (தமிழ்)", "https://isha.sadhguru.org/ta/wisdom/sadhguru-spot/meendum-vuyir-perum-surya-kriya")]
@@ -68,12 +69,15 @@ def _isha_kriya(g):
 
 <h2 style="margin-top:40px">ஈஷா க்ரியாவை தமிழில் இலவசமாகக் கற்பது எப்படி?</h2>
 <ol>
-<li><b>சத்குருவின் வழிகாட்டும் வீடியோ:</b> கீழே உள்ள ஈஷா அறக்கட்டளையின் அதிகாரப்பூர்வ தமிழ் வீடியோவைப் பார்த்து, அதில் சொல்வது போலவே செய்யுங்கள். செய்முறையை சத்குருவே படிப்படியாகச் சொல்கிறார்.</li>
+<li><b>சத்குருவின் வழிகாட்டும் வீடியோ:</b> கீழே உள்ள ஈஷா அறக்கட்டளையின் அதிகாரப்பூர்வ தமிழ் வீடியோக்களை (பகுதி 1, 2) பார்த்து, அதில் சொல்வது போலவே செய்யுங்கள். செய்முறையை சத்குருவே படிப்படியாகச் சொல்கிறார்.</li>
 <li><b>Sadhguru App:</b> ஈஷா க்ரியாவை தினசரிப் பயிற்சியாக்க ஈஷா அறக்கட்டளை Sadhguru App-ஐப் பரிந்துரைக்கிறது.</li>
 <li><b>உள்ளூர் தன்னார்வலர்கள்:</b> நேரில் வழிகாட்டுதல் வேண்டுமென்றால், இந்தப் பக்கத்தில் பெயர் பதிவு செய்யுங்கள் – உங்கள் ஊர் ஈஷா தன்னார்வலர் அழைப்பார்.</li>
 </ol>
-<div class="vid"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/K4hCvdDn7Zc" title="ஈஷா க்ரியா – சத்குரு வழிகாட்டும் தியானம் (ஈஷா அறக்கட்டளை)" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
-<p class="note">வீடியோ: ஈஷா அறக்கட்டளை. இணையத்தில் கிடைக்கும் சுருக்கமான “steps” குறிப்புகளை விட, இந்த அதிகாரப்பூர்வ வீடியோவைப் பின்பற்றுங்கள்.</p>
+<h3>ஈஷா க்ரியா – பகுதி 1</h3>
+<div class="vid"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/qA8t8c0U8eQ" title="ஈஷா க்ரியா – பகுதி 1 (Sadhguru Tamil)" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<h3>ஈஷா க்ரியா – பகுதி 2</h3>
+<div class="vid"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/e7sU5ZWlu1w" title="ஈஷா க்ரியா – பகுதி 2 (Sadhguru Tamil)" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p class="note">வீடியோக்கள்: ஈஷா அறக்கட்டளையின் அதிகாரப்பூர்வ “Sadhguru Tamil” சேனல். இணையத்தில் கிடைக்கும் சுருக்கமான “steps” குறிப்புகளை விட, இந்த வீடியோக்களைப் பின்பற்றுங்கள்.</p>
 
 <h2 style="margin-top:40px">அடுத்த படி</h2>
 <p>ஈஷா க்ரியா தினசரிப் பழக்கமான பிறகு, இன்னும் ஆழமாகச் செல்ல விரும்பினால் <a href="/isha-yoga-7-day-program/">7 நாள் ஈஷா யோகா வகுப்பில்</a> (இன்னர் இன்ஜினியரிங்) ஷாம்பவி மஹாமுத்ரா க்ரியா கற்றுக்கொள்ளலாம். உடலுக்கான பயிற்சியாக, மேற்கு மண்டலத்தின் எல்லா ஊர்களிலும் <a href="/{g.FREE_PATH}">இலவச சூர்ய க்ரியா வகுப்புகள்</a> நடைபெறுகின்றன. <a href="/{SK_PATH}">சூர்ய க்ரியா பற்றி மேலும் →</a></p>
@@ -83,7 +87,7 @@ def _isha_kriya(g):
 
 <div class="en" lang="en" style="margin-top:40px"><h2>Isha Kriya meditation – free, guided, in Tamil</h2>
 <p>Isha Kriya is a free guided meditation designed by Sadhguru. “Isha” means the source of creation and “Kriya” means an inward action towards it. It takes about 12 minutes a day (around 14 minutes with the guided video), can be done at any time of day, and is open to anyone above 12 years of age – no experience needed.</p>
-<p>Benefits listed by Isha Foundation include more clarity and focus, mental stability, and peace and wellbeing. You can learn Isha Kriya online for free: follow Sadhguru's official guided video (available in Tamil) or the Sadhguru App, which give the steps one by one. Isha volunteers in Erode, Salem, Namakkal, Karur and Tiruppur districts can also guide you in person – register your name on this page.</p></div>
+<p>Benefits listed by Isha Foundation include more clarity and focus, mental stability, and peace and wellbeing. You can learn Isha Kriya online for free: follow Sadhguru's official guided videos in Tamil (Part 1 and Part 2, on the Sadhguru Tamil channel) or the Sadhguru App, which give the steps one by one. Isha volunteers in Erode, Salem, Namakkal, Karur and Tiruppur districts can also guide you in person – register your name on this page.</p></div>
 {_sources(IK_SOURCES)}
 </div>{g.inquiry(None, "ஈஷா க்ரியா – நேரில் வழிகாட்டுதல்")}</div></section>"""
     schemas = [_article_schema(g, path, "ஈஷா க்ரியா – சத்குருவின் இலவச வழிகாட்டப்பட்ட தியானம்", desc, about), g.faq_schema(faqs),
