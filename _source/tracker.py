@@ -7,9 +7,11 @@ from keywords import TOWN, COMPETITOR, GENERIC, NOT_TARGETED, STOP
 from data import CENTRES
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
-PAGES = {"home": "index.html", "program": "isha-yoga-7-day-program/index.html", "centres": "isha-yoga-centres/index.html", "free": "free-yoga-classes/index.html"}
+PAGES = {"home": "index.html", "program": "isha-yoga-7-day-program/index.html", "centres": "isha-yoga-centres/index.html", "free": "free-yoga-classes/index.html",
+         "kriya": "isha-kriya-meditation-tamil/index.html", "surya": "surya-kriya/index.html"}
 PAGES.update({c["slug"]: f"isha-yoga-{c['slug']}/index.html" for c in CENTRES})
-NAMES = {"home": "Home", "program": "7-day program page", "centres": "All centres page", "free": "Free yoga classes page", "article": "(article – not built)"}
+NAMES = {"home": "Home", "program": "7-day program page", "centres": "All centres page", "free": "Free yoga classes page", "article": "(article – not built)",
+         "kriya": "Isha Kriya article", "surya": "Surya Kriya article"}
 NAMES.update({c["slug"]: f"{c['en']} centre page" for c in CENTRES})
 _cache = {}
 
@@ -84,7 +86,7 @@ for kw, slug in GENERIC:
     if slug == "article":
         rows.append([kw, lang, "Google suggestion", "Information / how-to", NAMES[slug], "Article later", "", "Needs its own article page – suggested next step"])
         continue
-    reason = next((v for k, v in NOT_TARGETED.items() if k in kw), None)
+    reason = None if slug in ("kriya", "surya") else next((v for k, v in NOT_TARGETED.items() if k in kw), None)
     if reason:
         rows.append([kw, lang, "Google suggestion", intent(kw), NAMES[slug], "Waiting" if "free" in kw else "Not targeted", "", reason]); continue
     st, where = check(kw, slug)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Builds the Isha Yoga West site.   Usage:  python3 _source/gen.py <output-folder>
 Content lives in data.py; this file holds the page templates."""
-import json, os, shutil, sys, datetime, html
+import sys, json, os, shutil, datetime, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import SITE, CENTRES, PROGRAMS, PROGRAM_TYPES, DISTRICT_ORDER, DISTRICT_TA, NEAR_EN
 
@@ -100,7 +100,7 @@ def inquiry(sel=None, title="சந்தேகமா? கேளுங்கள�
 <label>விருப்பம்<select name="interest"><option>7 நாள் ஈஷா யோகா வகுப்பு</option><option>இலவச யோகா வகுப்பு</option><option>மற்ற வகுப்புகள் / பொதுவான கேள்வி</option></select></label>
 <label>எங்களை எப்படி அறிந்தீர்கள்? <span class="opt">(How did you find us?)</span><select name="source"><option value="">தேர்வு செய்க</option><option value="Google">Google</option><option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="Others">மற்றவை (Others)</option></select></label>
 <button type="submit">அனுப்புக</button>
-<small class="note">உங்கள் விவரம் வகுப்புத் தகவலுக்கு மட்டுமே பயன்படுத்தப்படும்.</small>
+<small class="note">உங்கள் விவரம் வகுப்புத் தகவலுக்கு மட்டுமே பயன்படுத்தப்படும். <a href="/privacy/">தனியுரிமை</a></small>
 </form>
 <div class="ok" role="status"><h3>நன்றி! 🙏</h3><p>உங்கள் விவரம் கிடைத்தது. தன்னார்வலர் விரைவில் அழைப்பார். இப்போதே பேச விரும்பினால்:</p>
 <a class="wa" href="https://wa.me/{wa(c) if c else SITE["whatsapp"]}">WhatsApp-ல் தொடர</a></div>
@@ -165,7 +165,7 @@ def footer(c=None):
 <div><p class="fh">Isha Yoga West · ஈஷா யோகா மேற்கு மண்டலம்</p>
 <p>ஈரோடு, திருப்பூர், கரூர், நாமக்கல், சேலம் மாவட்டங்களில் ஈஷா தன்னார்வலர்களால் நடத்தப்படும் ஈஷா யோகா வகுப்புகள். சத்குரு வடிவமைத்த ஈஷா அறக்கட்டளை வகுப்புகள்.</p>
 <p>அழைக்க: <a href="tel:+91{p}">{fmt_phone(p)}</a> · <a href="https://wa.me/{w}">WhatsApp</a></p>
-<p><a href="/{FREE_PATH}">இலவச யோகா வகுப்புகள் (சூர்ய க்ரியா)</a> · <a href="/sadhguru-quotes-tamil/">இன்றைய சத்குரு வாசகம்</a></p>
+<p><a href="/{FREE_PATH}">இலவச யோகா வகுப்புகள்</a> · <a href="/surya-kriya/">சூர்ய க்ரியா</a> · <a href="/isha-kriya-meditation-tamil/">ஈஷா க்ரியா தியானம்</a> · <a href="/sadhguru-quotes-tamil/">இன்றைய சத்குரு வாசகம்</a> · <a href="/privacy/">தனியுரிமை</a></p>
 <p>ஈஷா அறக்கட்டளை: <a href="https://isha.sadhguru.org/in/ta">isha.sadhguru.org</a></p></div>
 <div style="grid-column:span 2"><p class="fh">மையங்கள்</p><ul>{links}</ul></div>
 </div></footer>
@@ -683,6 +683,7 @@ def build_free():
 <p class="lead">ஈரோடு முதல் சேலம் வரை {len(CENTRES)} ஊர்களில் ஈஷா தன்னார்வலர்கள் இலவச யோகா பயிற்சி நடத்துகிறார்கள் – சத்குரு வழங்கும் சூர்ய க்ரியா. கட்டணம் இல்லை; ஆண்கள், பெண்கள், முதல்முறை வருபவர்கள் அனைவருக்கும்.</p>
 <h2 style="margin-top:36px">வரவிருக்கும் இலவச வகுப்புகள்</h2>
 {program_rows(frees, "np-free", "<b>அடுத்த இலவச வகுப்பு தேதிகள் விரைவில்.</b> கீழே உங்கள் ஊரைத் தேர்ந்தெடுங்கள் அல்லது படிவத்தில் பெயரைப் பதிவு செய்யுங்கள் – தேதி அறிவிக்கப்பட்டதும் அழைப்போம்.")}
+<p><a href="/surya-kriya/">சூர்ய க்ரியா என்றால் என்ன? பலன்கள், சூர்ய நமஸ்காரத்துடன் வேறுபாடு →</a></p>
 <h2 style="margin-top:44px">சூர்ய க்ரியா – யாருக்கு?</h2>
 <ul>
 <li><b>பெண்களுக்கு</b> – இல்லத்தரசிகள், வேலைக்குச் செல்லும் பெண்கள்; காலை அல்லது மாலை நேரம்.</li>
@@ -690,7 +691,7 @@ def build_free():
 <li><b>மாணவர்கள், முதியவர்களுக்கு</b> – உடலுக்கும் மனதுக்கும் சமநிலை.</li>
 </ul>
 <h2 style="margin-top:44px">இலவச தியான வகுப்பு</h2>
-<p>தியானம் கற்க விரும்பினால், சத்குருவின் <b>ஈஷா க்ரியா</b> என்ற எளிய வழிகாட்டப்பட்ட தியானத்துடன் இலவசமாகத் தொடங்கலாம். ஆழமான தியானப் பயிற்சிக்கு <a href="/isha-yoga-7-day-program/">7 நாள் ஈஷா யோகா வகுப்பு</a> – ஷாம்பவி மஹாமுத்ரா க்ரியா.</p>
+<p>தியானம் கற்க விரும்பினால், சத்குருவின் <a href="/isha-kriya-meditation-tamil/"><b>ஈஷா க்ரியா</b></a> என்ற எளிய வழிகாட்டப்பட்ட தியானத்துடன் இலவசமாகத் தொடங்கலாம். ஆழமான தியானப் பயிற்சிக்கு <a href="/isha-yoga-7-day-program/">7 நாள் ஈஷா யோகா வகுப்பு</a> – ஷாம்பவி மஹாமுத்ரா க்ரியா.</p>
 <h2 style="margin-top:44px">உங்கள் ஊரில் இலவச யோகா வகுப்பு</h2>
 {town_grid(CENTRES)}
 <h2 style="margin-top:44px">அடிக்கடி கேட்கப்படும் கேள்விகள்</h2>
@@ -731,7 +732,7 @@ def llms_txt():
          f"- {sum(1 for c in CENTRES if c['kind'] == 'permanent')} towns have a permanent Isha Yoga centre; in the other towns the 7-day program is held from time to time in a local hall.",
          f"- General contact: +91 {fmt_phone(SITE['phone'])}. Official Isha Foundation website: https://isha.sadhguru.org", "",
          "## Pages", f"- [Home]({DOM}/): search by town, upcoming programs", f"- [All centres]({DOM}/isha-yoga-centres/)",
-         f"- [7-day Isha Yoga program / Inner Engineering]({DOM}/isha-yoga-7-day-program/)", f"- [Free yoga classes (Surya Kriya) in all {len(CENTRES)} towns]({DOM}/{FREE_PATH})", f"- [Daily Sadhguru quote in Tamil]({DOM}/{QPATH})", "", "## Permanent centres"]
+         f"- [7-day Isha Yoga program / Inner Engineering]({DOM}/isha-yoga-7-day-program/)", f"- [Free yoga classes (Surya Kriya) in all {len(CENTRES)} towns]({DOM}/{FREE_PATH})", f"- [Daily Sadhguru quote in Tamil]({DOM}/{QPATH})", f"- [Isha Kriya – free guided meditation, in Tamil]({DOM}/isha-kriya-meditation-tamil/)", f"- [Surya Kriya – what it is, benefits, free classes]({DOM}/surya-kriya/)", "", "## Permanent centres"]
     for c in CENTRES:
         if c["kind"] == "permanent":
             L.append(f"- [Isha Yoga Center {c['en']} ({c['ta']})]({DOM}/{url(c)}): " + (c.get("address_en") or "address to be added") + f"; phone +91 {fmt_phone(phone(c))}")
@@ -767,7 +768,7 @@ def build_assets():
     rb = "".join(f"User-agent: {b}\nAllow: /\nDisallow: /search/\n\n" for b in bots)
     write("robots.txt", rb + f"User-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: {DOM}/sitemap.xml\n")
     write("llms.txt", llms_txt())
-    paths = ["", "isha-yoga-centres/", "isha-yoga-7-day-program/", FREE_PATH] + ([QPATH] if QUOTES else []) + [url(c) for c in CENTRES]
+    paths = ["", "isha-yoga-centres/", "isha-yoga-7-day-program/", FREE_PATH, "isha-kriya-meditation-tamil/", "surya-kriya/", "privacy/"] + ([QPATH] if QUOTES else []) + [url(c) for c in CENTRES]
     sm = "".join(f"<url><loc>{DOM}/{p}</loc><lastmod>{TODAY_S}</lastmod></url>" for p in paths)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     write("CNAME", DOM.split("//")[1] + "\n")
@@ -782,8 +783,9 @@ if __name__ == "__main__":
     build_program()
     build_quotes()
     build_free()
+    import extra_pages; extra_pages.build_extra(sys.modules[__name__])
     build_search()
     build_404()
     for c in CENTRES:
         build_centre(c)
-    print(f"Built {len(CENTRES)} centre pages + 5 other pages into {OUT}; live programs: {len(LIVE)}")
+    print(f"Built {len(CENTRES)} centre pages + 8 other pages into {OUT}; live programs: {len(LIVE)}")

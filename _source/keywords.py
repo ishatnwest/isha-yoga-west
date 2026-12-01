@@ -189,3 +189,12 @@ TOWN["salem"] += ["meditation centre in salem", "salem meditation center", "medi
 COMPETITOR.setdefault("erode", []).append("heartfulness meditation erode")
 GENERIC += [("meditation centre near me", "home"), ("isha kriya meditation", "free"), ("isha kriya tamil", "free"),
             ("isha kriya online", "article"), ("shambhavi mahamudra isha", "program")]
+
+# Articles (Dec 2026): information searches move from the free-classes page to the two articles.
+_ART = {"kriya": ["isha kriya", "isha kriya tamil", "isha kriya meditation", "isha kriya online", "isha kriya benefits", "isha kriya sadhguru",
+                  "isha kriya meditation by sadhguru", "isha kriya steps", "isha kriya yoga", "isha kriya app", "isha kriya meditation benefits",
+                  "ஈஷா கிரியா", "ஈஷா கிரியா தமிழ்", "ஈஷா க்ரியா"],
+        "surya": ["surya kriya", "surya kriya isha", "surya kriya sadhguru", "surya kriya yoga", "surya kriya benefits", "surya kriya steps",
+                  "surya kriya vs surya namaskar", "surya kriya vs surya shakti", "surya kriya 21 postures", "surya kriya isha yoga", "சூர்ய க்ரியா"]}
+_moved = {k for v in _ART.values() for k in v}
+GENERIC[:] = [(k, s) for k, s in GENERIC if k not in _moved] + [(k, s) for s, ks in _ART.items() for k in ks]
