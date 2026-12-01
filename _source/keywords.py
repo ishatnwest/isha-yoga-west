@@ -183,3 +183,9 @@ _NEAR = {
 for _slug, _kws in _NEAR.items():
     _have = {x.split("|")[0] for x in TOWN.get(_slug, [])}
     TOWN.setdefault(_slug, []).extend(kw + "|near" for kw in _kws if kw not in _have)
+
+# Meditation follow-up check (Dec 2026): city-level "meditation <city> …" suggestions and Isha meditation names
+TOWN["salem"] += ["meditation centre in salem", "salem meditation center", "meditation classes salem"]
+COMPETITOR.setdefault("erode", []).append("heartfulness meditation erode")
+GENERIC += [("meditation centre near me", "home"), ("isha kriya meditation", "free"), ("isha kriya tamil", "free"),
+            ("isha kriya online", "article"), ("shambhavi mahamudra isha", "program")]
