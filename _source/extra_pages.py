@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Article pages (Isha Kriya, Surya Kriya) and the privacy note.
 Facts checked against Isha Foundation's official pages (Dec 2026) – see the "Sources" list on each page.
+Free classes in this zone are Surya Shakti (not Surya Kriya).
 Rule: never publish practice steps – Isha Kriya is learnt from Sadhguru's official guided video,
 Surya Kriya only in person from a trained teacher."""
 
@@ -80,7 +81,7 @@ def _isha_kriya(g):
 <p class="note">வீடியோக்கள்: ஈஷா அறக்கட்டளையின் அதிகாரப்பூர்வ “Sadhguru Tamil” சேனல். இணையத்தில் கிடைக்கும் சுருக்கமான “steps” குறிப்புகளை விட, இந்த வீடியோக்களைப் பின்பற்றுங்கள்.</p>
 
 <h2 style="margin-top:40px">அடுத்த படி</h2>
-<p>ஈஷா க்ரியா தினசரிப் பழக்கமான பிறகு, இன்னும் ஆழமாகச் செல்ல விரும்பினால் <a href="/isha-yoga-7-day-program/">7 நாள் ஈஷா யோகா வகுப்பில்</a> (இன்னர் இன்ஜினியரிங்) ஷாம்பவி மஹாமுத்ரா க்ரியா கற்றுக்கொள்ளலாம். உடலுக்கான பயிற்சியாக, மேற்கு மண்டலத்தின் எல்லா ஊர்களிலும் <a href="/{g.FREE_PATH}">இலவச சூர்ய க்ரியா வகுப்புகள்</a> நடைபெறுகின்றன. <a href="/{SK_PATH}">சூர்ய க்ரியா பற்றி மேலும் →</a></p>
+<p>ஈஷா க்ரியா தினசரிப் பழக்கமான பிறகு, இன்னும் ஆழமாகச் செல்ல விரும்பினால் <a href="/isha-yoga-7-day-program/">7 நாள் ஈஷா யோகா வகுப்பில்</a> (இன்னர் இன்ஜினியரிங்) ஷாம்பவி மஹாமுத்ரா க்ரியா கற்றுக்கொள்ளலாம். உடலுக்கான பயிற்சியாக, மேற்கு மண்டலத்தின் எல்லா ஊர்களிலும் <a href="/{g.FREE_PATH}">இலவச சூர்ய சக்தி யோகா வகுப்புகள்</a> நடைபெறுகின்றன.</p>
 
 <h2 style="margin-top:44px">அடிக்கடி கேட்கப்படும் கேள்விகள்</h2>
 {g.faq_html(faqs)}
@@ -97,11 +98,10 @@ def _isha_kriya(g):
 
 def _surya_kriya(g):
     path = SK_PATH
-    title = "Surya Kriya (Isha) – சூர்ய க்ரியா: பலன்கள், வேறுபாடு, இலவச வகுப்பு | Isha Yoga West"
-    desc = "சூர்ய க்ரியா – சத்குரு வழங்கும் 21 படிநிலை ஹட யோகப் பயிற்சி. Surya Kriya by Isha: benefits, Surya Kriya vs Surya Namaskar, who can learn, and free classes in 26 towns."
-    frees = [p for p in g.LIVE if g.PROGRAM_TYPES[p["type"]].get("free")]
+    title = "Surya Kriya (Isha) – சூர்ய க்ரியா: பலன்கள், சூர்ய நமஸ்காரம், சூர்ய சக்தி வேறுபாடு | Isha Yoga West"
+    desc = "சூர்ய க்ரியா – சத்குரு வழங்கும் 21 படிநிலை ஹட யோகப் பயிற்சி. Surya Kriya by Isha: benefits, Surya Kriya vs Surya Namaskar and Surya Shakti, who can learn, where it is taught."
     faqs = [
-        ("சூர்ய க்ரியா வகுப்பு இலவசமா?", f"ஈஷா யோகா மேற்கு மண்டலத்தின் {len(g.CENTRES)} ஊர்களிலும் ஈஷா தன்னார்வலர்கள் சூர்ய க்ரியா வகுப்புகளை இலவசமாக நடத்துகிறார்கள். அடுத்த வகுப்பு தேதி உங்கள் ஊரின் பக்கத்தில் அறிவிக்கப்படும்."),
+        ("இலவச யோகா வகுப்பில் சூர்ய க்ரியா கற்றுத்தரப்படுகிறதா?", f"இல்லை. மேற்கு மண்டலத்தின் {len(g.CENTRES)} ஊர்களிலும் நடைபெறும் இலவச வகுப்பு சூர்ய சக்தி. சூர்ய க்ரியா ஈஷா ஹட யோகா நிகழ்ச்சிகளில் கற்றுத்தரப்படுகிறது; உங்கள் பகுதியில் எப்போது என்று அறிய பெயர் பதிவு செய்யுங்கள்."),
         ("சூர்ய க்ரியாவை வீடியோ அல்லது PDF பார்த்து கற்கலாமா?", "ஈஷா சூர்ய க்ரியாவை நேரில் மட்டுமே கற்றுத்தருகிறது. 21 படிநிலைகளிலும் உடல் நிலையின் துல்லியமும் சுவாசமும் முக்கியம் என்பதால், இதைக் கவனமாகக் கற்றுக்கொள்ள வேண்டும் என்று சத்குரு கூறுகிறார். வகுப்பு முடிந்ததும் வீட்டில் தினமும் தனியாகப் பயிற்சி செய்யலாம்."),
         ("யோகா அனுபவம் தேவையா? வயது வரம்பு உண்டா?", "யோகா அனுபவம் தேவையில்லை. 14 வயதுக்கு மேற்பட்டவர்கள் கற்கலாம்."),
         ("யார் சூர்ய க்ரியா கற்கக் கூடாது?", "கர்ப்பிணிப் பெண்கள், கருத்தரிக்கத் திட்டமிடுபவர்கள், கடந்த 6 மாதங்களில் பெரிய (open) அறுவை சிகிச்சை செய்தவர்கள், கடந்த 6 வாரங்களில் லேப்ராஸ்கோப்பி அறுவை சிகிச்சை அல்லது கடுமையான தசைக் காயம் ஏற்பட்டவர்கள் இப்போது சேர வேண்டாம் என்று ஈஷா அறக்கட்டளை குறிப்பிடுகிறது. வேறு உடல்நிலை இருந்தால் வகுப்புக்கு முன் தன்னார்வலரிடமும் மருத்துவரிடமும் சொல்லுங்கள்."),
@@ -110,11 +110,11 @@ def _surya_kriya(g):
     about = {"@type": "Thing", "name": "Surya Kriya", "alternateName": "சூர்ய க்ரியா"}
     body = f"""
 <section class="s"><div class="wrap grid12"><div>
-<div class="crumbs"><a href="/">முகப்பு</a> › <a href="/{g.FREE_PATH}">இலவச வகுப்புகள்</a> › சூர்ய க்ரியா</div>
+<div class="crumbs"><a href="/">முகப்பு</a> › சூர்ய க்ரியா</div>
 <h1 style="font-size:clamp(28px,4vw,42px)">சூர்ய க்ரியா – 21 படிநிலை ஹட யோகப் பயிற்சி</h1>
-<p class="suben" lang="en" style="color:var(--muted)">Surya Kriya by Isha · what it is, benefits, and free classes near you</p>
-<p class="lead">சூர்ய க்ரியா மிகத் தொன்மையான, சக்திவாய்ந்த ஹட யோகப் பயிற்சி – உடல் ஆரோக்கியம், நலம், முழுமையான உள்நிலை நல்வாழ்வுக்கான செயல்முறையாக சத்குரு இதை வழங்குகிறார். ஈஷா யோகா மேற்கு மண்டலத்தின் {len(g.CENTRES)} ஊர்களிலும் ஈஷா தன்னார்வலர்கள் இதை இலவசமாகக் கற்றுத்தருகிறார்கள்.</p>
-<dl class="facts"><dt>படிநிலைகள்</dt><dd>21</dd><dt>வகை</dt><dd>ஹட யோகா</dd><dt>வயது</dt><dd>14 வயதுக்கு மேல்</dd><dt>கற்கும் முறை</dt><dd>நேரில் மட்டும், பயிற்சி பெற்ற ஆசிரியரிடம்</dd><dt>யோகா அனுபவம்</dt><dd>தேவையில்லை</dd><dt>கட்டணம்</dt><dd>மேற்கு மண்டலத்தில் இலவசம்</dd></dl>
+<p class="suben" lang="en" style="color:var(--muted)">Surya Kriya by Isha · what it is, benefits, and how it differs from Surya Namaskar and Surya Shakti</p>
+<p class="lead">சூர்ய க்ரியா மிகத் தொன்மையான, சக்திவாய்ந்த ஹட யோகப் பயிற்சி – உடல் ஆரோக்கியம், நலம், முழுமையான உள்நிலை நல்வாழ்வுக்கான செயல்முறையாக சத்குரு இதை வழங்குகிறார். இது ஈஷா ஹட யோகா நிகழ்ச்சிகளில் கற்றுத்தரப்படுகிறது. (மேற்கு மண்டலத்தின் ஊர்களில் நடைபெறும் இலவச யோகா வகுப்பு வேறு – அது <a href="/{g.FREE_PATH}">சூர்ய சக்தி</a>.)</p>
+<dl class="facts"><dt>படிநிலைகள்</dt><dd>21</dd><dt>வகை</dt><dd>ஹட யோகா</dd><dt>வயது</dt><dd>14 வயதுக்கு மேல்</dd><dt>கற்கும் முறை</dt><dd>நேரில் மட்டும், பயிற்சி பெற்ற ஆசிரியரிடம்</dd><dt>யோகா அனுபவம்</dt><dd>தேவையில்லை</dd><dt>எங்கே</dt><dd>ஈஷா ஹட யோகா நிகழ்ச்சிகளில்</dd></dl>
 
 <h2 style="margin-top:40px">சூர்ய க்ரியா என்றால் என்ன?</h2>
 <p>“சூர்ய” என்றால் சூரியன்; “க்ரியா” என்றால் உள்நிலை சக்திச் செயல்முறை. சூர்ய க்ரியா உடலின் சூரிய மையத்தை (solar plexus) தூண்டி, உடலில் உள்ள சூரிய வெப்பத்தை (சமத் பிராணா) உயர்த்துகிறது. இடது, வலது சக்தி நாடிகளை (இடா, பிங்களா) சமநிலைப்படுத்தி, உடலுக்கு உறுதியையும் மனதுக்கு அமைதியையும் தருகிறது.</p>
@@ -140,20 +140,20 @@ def _surya_kriya(g):
 <h2 style="margin-top:40px">வீடியோ அல்லது PDF பார்த்து கற்கலாமா?</h2>
 <p>இணையத்தில் “Surya Kriya steps”, “PDF” என்று பலர் தேடுகிறார்கள். ஆனால் ஈஷா சூர்ய க்ரியாவை <b>நேரில் மட்டுமே</b> கற்றுத்தருகிறது. சக்திவாய்ந்த பயிற்சி என்பதால், இதைக் கவனமாகக் கற்றுத்தந்து, ஈடுபாட்டுடன் கற்றுக்கொள்ள வேண்டும் என்று சத்குரு கூறுகிறார். பயிற்சி பெற்ற ஆசிரியரிடம் கற்றுக்கொண்ட பிறகு, வீட்டில் தினமும் தனியாகச் செய்யலாம்.</p>
 
-<h2 style="margin-top:40px">உங்கள் ஊரில் இலவச சூர்ய க்ரியா வகுப்பு</h2>
-{g.program_rows(frees, "np-sk", "<b>அடுத்த இலவச சூர்ய க்ரியா வகுப்பு தேதிகள் விரைவில்.</b> உங்கள் பெயரைப் பதிவு செய்யுங்கள் – தேதி அறிவிக்கப்பட்டதும் அழைப்போம்.")}
-<p style="margin-top:14px"><a href="/{g.FREE_PATH}">எல்லா {len(g.CENTRES)} ஊர்களிலும் இலவச யோகா வகுப்புகள் →</a> · தியானம் தொடங்க: <a href="/{IK_PATH}">ஈஷா க்ரியா (இலவசம்)</a></p>
+<h2 style="margin-top:40px">சூர்ய க்ரியா எங்கே கற்கலாம்?</h2>
+<p>சூர்ய க்ரியா ஈஷா ஹட யோகா நிகழ்ச்சிகளில் பயிற்சி பெற்ற ஆசிரியர்களால் நேரில் கற்றுத்தரப்படுகிறது. மேற்கு மண்டலத்தில் சூர்ய க்ரியா வகுப்பு அறிவிக்கப்பட்டால் இந்தத் தளத்தில் வெளியிடப்படும்; தெரிந்துகொள்ள இந்தப் பக்கத்தில் பெயர் பதிவு செய்யுங்கள்.</p>
+<p>இப்போதே இலவசமாகத் தொடங்க: எல்லா {len(g.CENTRES)} ஊர்களிலும் <a href="/{g.FREE_PATH}">இலவச சூர்ய சக்தி யோகா வகுப்புகள் →</a> · தியானம்: <a href="/{IK_PATH}">ஈஷா க்ரியா (இலவசம்)</a></p>
 
 <h2 style="margin-top:44px">அடிக்கடி கேட்கப்படும் கேள்விகள்</h2>
 {g.faq_html(faqs)}
 
-<div class="en" lang="en" style="margin-top:40px"><h2>Surya Kriya (Isha) – benefits, Surya Kriya vs Surya Namaskar, free classes</h2>
+<div class="en" lang="en" style="margin-top:40px"><h2>Surya Kriya (Isha) – benefits, Surya Kriya vs Surya Namaskar and Surya Shakti</h2>
 <p>Surya Kriya is a potent 21-step hatha yoga practice (21 steps, often searched as “21 postures”) of great antiquity, offered by Sadhguru for health, wellness and inner wellbeing. “Surya” means sun and “kriya” means inner energy process. Benefits listed by Isha Foundation include clarity and focus, vigour and vitality, strengthening a weak constitution, balancing hormone levels and preparing for deeper states of meditation.</p>
-<p>Surya Kriya vs Surya Namaskar: Surya Namaskar evolved from Surya Kriya as a simpler form for wider teaching; Surya Shakti is mainly for physical strength. Isha teaches Surya Kriya in person only, so the steps are learnt from a trained teacher, not from a video or PDF. It is open to anyone aged 14 and above with no yoga experience; pregnant women and people recovering from recent surgery or a severe muscle injury should not join yet. Isha volunteers conduct free Surya Kriya classes in all {len(g.CENTRES)} towns of the West Zone – Erode, Salem, Namakkal, Karur and Tiruppur districts.</p></div>
+<p>Surya Kriya vs Surya Namaskar: Surya Namaskar evolved from Surya Kriya as a simpler form for wider teaching; Surya Shakti is mainly for physical strength. Isha teaches Surya Kriya in person only, so the steps are learnt from a trained teacher, not from a video or PDF. It is open to anyone aged 14 and above with no yoga experience; pregnant women and people recovering from recent surgery or a severe muscle injury should not join yet. Surya Kriya is taught in Isha Hatha Yoga programs; the free yoga classes held by Isha volunteers in all {len(g.CENTRES)} towns of the West Zone (Erode, Salem, Namakkal, Karur and Tiruppur districts) are Surya Shakti, a different practice.</p></div>
 {_sources(SK_SOURCES)}
-</div>{g.inquiry(None, "இலவச சூர்ய க்ரியா – பெயர் பதிவு")}</div></section>"""
+</div>{g.inquiry(None, "சூர்ய க்ரியா / இலவச யோகா – பெயர் பதிவு")}</div></section>"""
     schemas = [_article_schema(g, path, "சூர்ய க்ரியா – 21 படிநிலை ஹட யோகப் பயிற்சி", desc, about), g.faq_schema(faqs),
-               g.crumbs_schema([("Isha Yoga West", ""), ("இலவச வகுப்புகள்", g.FREE_PATH), ("சூர்ய க்ரியா", path)])]
+               g.crumbs_schema([("Isha Yoga West", ""), ("சூர்ய க்ரியா", path)])]
     g.write(path + "index.html", g.head(title, desc, path, schemas) + g.header(path) + body + g.footer())
 
 

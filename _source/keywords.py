@@ -109,7 +109,7 @@ NOT_TARGETED = {"kids": "Kids' yoga not offered by these programs", "pregnancy":
 
 
 # ---------------------------------------------------------------------------
-# Free yoga (Surya Kriya) + meditation – researched 1 Dec 2026 from Google search suggestions (India).
+# Free yoga (Surya Shakti – the free class in every town) + meditation – researched 1 Dec 2026 from Google search suggestions (India).
 # Finding: town-level searches exist only for the bigger towns (Erode, Salem, Karur, Namakkal); small towns show none,
 # so every town gets the same phrases as "pattern" and the big "near me / for ladies / in Tamil" demand goes to the free-classes page.
 # ---------------------------------------------------------------------------
@@ -127,7 +127,7 @@ _SEEN = {"free yoga classes in erode", "free yoga class in salem", "free yoga cl
          "meditation classes in salem", "meditation class in namakkal"}
 for _slug, (_en, _ta) in _FREE_TOWN.items():
     _have = {x.split("|")[0] for x in TOWN.get(_slug, [])}
-    for _kw in [f"free yoga classes in {_en}", f"meditation classes in {_en}", f"surya kriya {_en}", f"{_ta} இலவச யோகா", f"{_ta} தியான வகுப்பு"]:
+    for _kw in [f"free yoga classes in {_en}", f"meditation classes in {_en}", f"surya shakti {_en}", f"{_ta} இலவச யோகா", f"{_ta} தியான வகுப்பு"]:
         if _kw in _have or (_en == "namakkal" and _kw == "meditation classes in namakkal"):
             continue
         TOWN.setdefault(_slug, []).append(_kw if _kw in _SEEN else _kw + "|pattern")
@@ -149,9 +149,9 @@ _OLD = {
     "pallipalayam": ["isha yoga pallipalayam", "ஈஷா யோகா பள்ளிபாளையம்", "inner engineering pallipalayam", "free yoga class pallipalayam", "yoga class pallipalayam",
                      "meditation class pallipalayam", "yoga kumarapalayam", "isha yoga classes near erode", "contact isha yoga pallipalayam", "isha yoga pallipalayam location",
                      "surya shakti pallipalayam", "free yoga class near erode", "free yoga class kumarapalayam", "free yoga class veppadai", "isha yoga programs in pallipalayam",
-                     "shambhavi mahamudra kriya pallipalayam", "free surya kriya yoga class pallipalayam", "devi pooja pallipalayam", "satsang pallipalayam",
+                     "shambhavi mahamudra kriya pallipalayam", "free surya shakti yoga class pallipalayam", "devi pooja pallipalayam", "satsang pallipalayam",
                      "yoga classes near komarapalayam", "yoga classes near veppadai", "yoga classes near bhavani", "yoga classes near tiruchengode", "yoga classes near sankagiri",
-                     "distance to pallipalayam", "பள்ளிபாளையம் யோகா வகுப்புகள்", "குமாரபாளையம் யோகா", "வெப்படை யோகா", "இலவச சூர்ய க்ரியா பள்ளிபாளையம்",
+                     "distance to pallipalayam", "பள்ளிபாளையம் யோகா வகுப்புகள்", "குமாரபாளையம் யோகா", "வெப்படை யோகா", "இலவச சூர்ய சக்தி பள்ளிபாளையம்",
                      "இன்னர் இன்ஜினியரிங் பள்ளிபாளையம்", "ஷாம்பவி பள்ளிபாளையம்"],
     "erode": ["yoga class erode", "isha yoga programs erode", "inner engineering erode", "yoga and meditation classes in erode", "meditation classes for stress sleep and focus",
               "shambhavi mahamudra near erode", "ஈரோடு யோகா வகுப்புகள்", "ஈரோடு தியான வகுப்புகள்"],
@@ -195,6 +195,9 @@ _ART = {"kriya": ["isha kriya", "isha kriya tamil", "isha kriya meditation", "is
                   "isha kriya meditation by sadhguru", "isha kriya steps", "isha kriya yoga", "isha kriya app", "isha kriya meditation benefits",
                   "ஈஷா கிரியா", "ஈஷா கிரியா தமிழ்", "ஈஷா க்ரியா"],
         "surya": ["surya kriya", "surya kriya isha", "surya kriya sadhguru", "surya kriya yoga", "surya kriya benefits", "surya kriya steps",
-                  "surya kriya vs surya namaskar", "surya kriya vs surya shakti", "surya kriya 21 postures", "surya kriya isha yoga", "சூர்ய க்ரியா"]}
+                  "surya kriya vs surya namaskar", "surya kriya vs surya shakti", "surya kriya 21 postures", "surya kriya isha yoga", "surya kriya classes near me", "சூர்ய க்ரியா"],
+        # the free class in every town is Surya Shakti -> the free classes page
+        "free": ["surya shakti", "surya shakti isha", "surya shakti yoga", "surya shakti yoga benefits", "surya shakti benefits", "surya shakti isha hatha yoga",
+                 "surya shakti hatha yoga", "free surya shakti yoga class", "சூர்ய சக்தி", "சூரிய சக்தி யோகா", "இலவச சூர்ய சக்தி யோகா வகுப்பு"]}
 _moved = {k for v in _ART.values() for k in v}
 GENERIC[:] = [(k, s) for k, s in GENERIC if k not in _moved] + [(k, s) for s, ks in _ART.items() for k in ks]
