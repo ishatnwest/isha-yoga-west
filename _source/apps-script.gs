@@ -262,7 +262,7 @@ function updateWebsiteNow() {
 function triggerBuild_() {
   var props = PropertiesService.getScriptProperties();
   var repo = props.getProperty('GITHUB_REPO'), token = props.getProperty('GITHUB_TOKEN');
-  if (!repo || !token) { PropertiesService.getDocumentProperties().setProperty('DIRTY', '1'); return false; }
+  if (!repo || !token) { PropertiesService.getScriptProperties().setProperty('DIRTY', '1'); return false; }
   var res = UrlFetchApp.fetch('https://api.github.com/repos/' + repo + '/actions/workflows/build.yml/dispatches', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
@@ -273,7 +273,7 @@ function triggerBuild_() {
 
 function markDirty(e) {
   if (e && e.range && e.range.getSheet().getName() === 'Programs')
-    PropertiesService.getDocumentProperties().setProperty('DIRTY', '1');
+    PropertiesService.getScriptProperties().setProperty('DIRTY', '1');
 }
 
 function turnOnAutoPublish() {
@@ -286,7 +286,7 @@ function turnOnAutoPublish() {
 }
 
 function publishIfChanged() {
-  var dp = PropertiesService.getDocumentProperties();
+  var dp = PropertiesService.getScriptProperties();
   if (dp.getProperty('DIRTY') !== '1') return;
   if (triggerBuild_()) dp.deleteProperty('DIRTY');
 }
