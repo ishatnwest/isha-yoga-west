@@ -144,7 +144,8 @@ footer a{color:var(--muted)}
   .nav a{padding:4px 0 5px}
 }
 @media (max-width:640px){
-  .nav{gap:14px;font-size:14px;justify-content:space-between}
+  .nav{gap:10px;font-size:14px;justify-content:space-between}
+  .nav .nl{display:none}
   .grid12{grid-template-columns:minmax(0,1fr)}
   .inq{position:static}
   .cards{grid-template-columns:minmax(0,1fr)}

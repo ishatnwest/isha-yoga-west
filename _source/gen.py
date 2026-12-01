@@ -73,7 +73,7 @@ def fetch_images():
 
 ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
 
-NAV = [("", "முகப்பு"), ("isha-yoga-centres/", "மையங்கள்"), ("isha-yoga-7-day-program/", "7 நாள் வகுப்பு"), ("sadhguru-quotes-tamil/", "சத்குரு வாசகம்")]
+NAV = [("", "முகப்பு"), ("isha-yoga-centres/", "மையங்கள்"), ("isha-yoga-7-day-program/", "7 நாள் வகுப்பு"), ("sadhguru-quotes-tamil/", "சத்குரு<span class=\"nl\"> வாசகம்</span>")]   # .nl = hidden on phones
 
 
 def centre_options(sel=None):
