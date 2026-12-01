@@ -219,3 +219,4 @@ dialog.pop .inq{position:static;border-radius:0 22px 22px 0;height:100%}
 .qlist small{color:var(--muted)}
 
 .dist{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:15.5px}.dist th,.dist td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}.dist th{color:var(--muted);font-weight:500}
+.iq .opt{font-weight:400;font-size:.85em;opacity:.75}

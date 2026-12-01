@@ -159,3 +159,27 @@ _OLD = {
 for _slug, _kws in _OLD.items():
     _have = {x.split("|")[0] for x in TOWN.get(_slug, [])}
     TOWN.setdefault(_slug, []).extend(kw + "|old" for kw in _kws if kw not in _have)
+
+# ---------------------------------------------------------------------------
+# Nearby towns and areas: Google search suggestions found for places near each centre (Dec 2026).
+# 74 nearby places were checked ("yoga classes in <place>"); only these returned real searches.
+# Places with no search demand (e.g. Veppadai, Kavundapadi, Mohanur) are still named on the page.
+# ---------------------------------------------------------------------------
+_NEAR = {
+    "pallipalayam": ["yoga classes in komarapalayam", "yoga classes in kumarapalayam"],
+    "bhavani": ["yoga classes in kumarapalayam"],
+    "erode": ["yoga classes in thindal erode", "yoga class in thindal"],
+    "perundurai": ["yoga class in chennimalai", "yoga classes in chennimalai"],
+    "anthiyur": ["yoga classes in athani"],
+    "kangeyam": ["yoga classes in dharapuram"],
+    "vellakoil": ["yoga classes in dharapuram"],
+    "karur": ["yoga classes in gandhigramam karur"],
+    "velayuthampalayam": ["yoga classes in paramathi velur"],
+    "salem": ["yoga classes in fairlands", "yoga classes near yercaud tamil nadu", "yoga classes in yercaud"],
+    "salem-swarnapuri": ["yoga classes in fairlands"],
+    "attur-vazhapadi": ["yoga classes in attur salem", "yoga classes in attur"],
+    "mecheri": ["yoga classes in omalur", "yoga class in omalur"],
+}
+for _slug, _kws in _NEAR.items():
+    _have = {x.split("|")[0] for x in TOWN.get(_slug, [])}
+    TOWN.setdefault(_slug, []).extend(kw + "|near" for kw in _kws if kw not in _have)

@@ -98,6 +98,7 @@ def inquiry(sel=None, title="சந்தேகமா? கேளுங்கள�
 <label>கைபேசி எண்<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" required></label>
 <label>ஊர்<select name="centre" required>{centre_options(sel)}</select></label>
 <label>விருப்பம்<select name="interest"><option>7 நாள் ஈஷா யோகா வகுப்பு</option><option>இலவச யோகா வகுப்பு</option><option>மற்ற வகுப்புகள் / பொதுவான கேள்வி</option></select></label>
+<label>எங்களை எப்படி அறிந்தீர்கள்? <span class="opt">(How did you find us?)</span><select name="source"><option value="">தேர்வு செய்க</option><option value="Google">Google</option><option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="Others">மற்றவை (Others)</option></select></label>
 <button type="submit">அனுப்புக</button>
 <small class="note">உங்கள் விவரம் வகுப்புத் தகவலுக்கு மட்டுமே பயன்படுத்தப்படும்.</small>
 </form>
@@ -246,7 +247,16 @@ def event_schema(p):
             "image": [DOM + p["img"] if p.get("img") else f"{DOM}/images/isha-yoga-west-og.jpg"],
             "location": {"@type": "Place", "name": (p.get("venue_en") or p.get("venue_ta") or c["en"]).split(",")[0], "address": loc_addr},
             "organizer": {"@type": "Organization", "name": f"Isha Yoga {c['en']}", "url": f"{DOM}/{url(c)}"},
-            "offers": {"@type": "Offer", "url": p.get("register") or f"{DOM}/{url(c)}", "availability": "https://schema.org/InStock", "validFrom": TODAY_S + "T00:00:00+05:30"}}
+            "performer": {"@type": "Organization", "name": "Isha Foundation", "url": "https://isha.sadhguru.org"},
+            "offers": {"@type": "Offer", "url": p.get("register") or f"{DOM}/{url(c)}", **({"price": _price(p), "priceCurrency": "INR"} if _price(p) else {}),
+                       "availability": "https://schema.org/InStock", "validFrom": TODAY_S + "T00:00:00+05:30"}}
+
+
+def _price(p):
+    if PROGRAM_TYPES[p["type"]].get("free"):
+        return "0"
+    d = "".join(ch for ch in str(p.get("fee") or "") if ch.isdigit())
+    return d or None  # unknown fee: leave price out rather than show a wrong one
 
 
 def program_rows(items, list_id, empty_html, show_centre=True):
@@ -372,7 +382,9 @@ def en_html(c, nearest):
     pf = (f"Free yoga classes in {name}: Isha volunteers conduct free Surya Kriya yoga classes in {en}, open to everyone – ladies, beginners, students and seniors, at no cost. "
           f"Meditation classes in {en}: start free with Isha Kriya, a simple guided meditation by Sadhguru, and learn Shambhavi Mahamudra Kriya in the 7-day program. "
           f"Register your name on this page to hear about the next free yoga class or meditation class in {en}.")
-    return f'<div class="en" lang="en" style="margin-top:44px"><h2>{h}</h2><p>{p1}</p><p>{pf}</p><p>{p2}</p><p>{p3} Use the form on this page to be told about the next program in {en}.</p></div>'
+    pn = (f"<h3>Yoga classes near {near_s}</h3><p>Coming from {near_s}? People from these places join the Isha Yoga programs, free yoga classes and meditation classes in {en} – "
+          f"it is the nearest Isha Yoga {'centre' if perm else 'program venue'} for them. Call {fmt_phone(p_)} for the venue and directions.</p>") if near else ""
+    return f'<div class="en" lang="en" style="margin-top:44px"><h2>{h}</h2><p>{p1}</p>{pn}<p>{pf}</p><p>{p2}</p><p>{p3} Use the form on this page to be told about the next program in {en}.</p></div>'
 
 
 def build_centre(c):
@@ -425,7 +437,7 @@ def build_centre(c):
               "description": f"Isha Yoga programs designed by Sadhguru, including the 7-day Isha Yoga program (Inner Engineering) in Tamil, for {en} and nearby areas.",
               "url": f"{DOM}/{path}", "telephone": "+91" + p_, "image": f"{DOM}/images/isha-yoga-west-og.jpg",
               "address": {"@type": "PostalAddress", "addressLocality": en, "addressRegion": "Tamil Nadu", "addressCountry": "IN"},
-              "areaServed": [en] + c.get("kw_en", [])[:0], "parentOrganization": ORG}
+              "areaServed": [{"@type": "Place", "name": x} for x in [en] + NEAR_EN.get(c["slug"], [])], "parentOrganization": ORG}
         if c.get("address_en"):
             lb["address"]["streetAddress"] = c["address_en"]
         if c.get("lat"):
