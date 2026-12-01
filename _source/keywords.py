@@ -140,3 +140,22 @@ GENERIC += [(kw, "free") for kw in [
     "surya kriya", "surya kriya isha", "surya kriya classes near me", "surya kriya yoga", "surya kriya sadhguru",
     "free meditation classes", "free meditation classes near me", "meditation classes for beginners near me",
     "இலவச யோகா", "இலவச யோகா பயிற்சி", "எனக்கு அருகில் இலவச யோகா வகுப்புகள்", "இலவச யோகா வகுப்பு", "தியான பயிற்சி", "தியான பயிற்சி மையம்", "சூர்ய க்ரியா"]]
+
+
+# ---------------------------------------------------------------------------
+# Carried over from the old Isha Yoga Pallipalayam site (titles, headings and the queries it ranked for on 24 Nov 2026)
+# ---------------------------------------------------------------------------
+_OLD = {
+    "pallipalayam": ["isha yoga pallipalayam", "ஈஷா யோகா பள்ளிபாளையம்", "inner engineering pallipalayam", "free yoga class pallipalayam", "yoga class pallipalayam",
+                     "meditation class pallipalayam", "yoga kumarapalayam", "isha yoga classes near erode", "contact isha yoga pallipalayam", "isha yoga pallipalayam location",
+                     "surya shakti pallipalayam", "free yoga class near erode", "free yoga class kumarapalayam", "free yoga class veppadai", "isha yoga programs in pallipalayam",
+                     "shambhavi mahamudra kriya pallipalayam", "free surya kriya yoga class pallipalayam", "devi pooja pallipalayam", "satsang pallipalayam",
+                     "yoga classes near komarapalayam", "yoga classes near veppadai", "yoga classes near bhavani", "yoga classes near tiruchengode", "yoga classes near sankagiri",
+                     "distance to pallipalayam", "பள்ளிபாளையம் யோகா வகுப்புகள்", "குமாரபாளையம் யோகா", "வெப்படை யோகா", "இலவச சூர்ய க்ரியா பள்ளிபாளையம்",
+                     "இன்னர் இன்ஜினியரிங் பள்ளிபாளையம்", "ஷாம்பவி பள்ளிபாளையம்"],
+    "erode": ["yoga class erode", "isha yoga programs erode", "inner engineering erode", "yoga and meditation classes in erode", "meditation classes for stress sleep and focus",
+              "shambhavi mahamudra near erode", "ஈரோடு யோகா வகுப்புகள்", "ஈரோடு தியான வகுப்புகள்"],
+}
+for _slug, _kws in _OLD.items():
+    _have = {x.split("|")[0] for x in TOWN.get(_slug, [])}
+    TOWN.setdefault(_slug, []).extend(kw + "|old" for kw in _kws if kw not in _have)

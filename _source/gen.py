@@ -314,6 +314,26 @@ def centre_faq(c):
 
 FREE_PATH = "free-yoga-classes/"
 
+# Extra town-specific content, carried over from the earlier Isha Yoga Pallipalayam site so its search terms stay covered.
+EXTRA = {
+    "pallipalayam": """<h2 style="margin-top:44px">பள்ளிபாளையத்துக்கு தூரம் – அருகிலுள்ள ஊர்கள்</h2>
+<table class="dist"><tr><th>ஊர்</th><th>தூரம் (தோராயமாக)</th></tr>
+<tr><td>ஈரோடு பேருந்து நிலையம்</td><td>சுமார் 5 கி.மீ (காவிரி ஆற்றின் மறுகரை)</td></tr>
+<tr><td>குமாரபாளையம் (கொமாரபாளையம்)</td><td>சுமார் 10 கி.மீ</td></tr>
+<tr><td>வெப்படை</td><td>பள்ளிபாளையம் – சங்ககிரி சாலையில்</td></tr>
+<tr><td>பவானி</td><td>சுமார் 12 கி.மீ</td></tr>
+<tr><td>திருச்செங்கோடு</td><td>சுமார் 15 கி.மீ</td></tr>
+<tr><td>சங்ககிரி</td><td>சுமார் 19 கி.மீ</td></tr></table>
+<p>பள்ளிபாளையம், அக்ரஹாரம், ஆலம்பாளையம், புதுப்பாளையம், பாப்பம்பாளையம், மூலப்பாளையம் பகுதி மக்களும் வரலாம். பயணத்துக்கு முன் வகுப்பு நடக்கும் இடத்தை உறுதிசெய்யுங்கள்.</p>
+<h2 style="margin-top:44px">சூர்ய சக்தி, சத்சங்கம், தேவி பூஜை</h2>
+<p>7 நாள் வகுப்புடன், பள்ளிபாளையத்தில் இலவச சூர்ய சக்தி / சூர்ய க்ரியா யோகா வகுப்புகள், சத்சங்கம், தேவி பூஜை, மஹாசிவராத்திரி, குரு பௌர்ணமி, சர்வதேச யோகா தினம் போன்ற சிறப்பு நாட்களும் நடைபெறுகின்றன. அறிவிப்புகள் இந்தப் பக்கத்திலும் மையத்தின் Google Maps பதிவிலும் வெளியிடப்படும்.</p>
+<div class="en" lang="en" style="margin-top:28px"><h2>Isha Yoga Pallipalayam – location and distance</h2>
+<p>Location: Isha Yoga Pallipalayam, Thilai Nagar 1st Street, behind RV Hospital, Agraharam, Pallipalayam, Namakkal district – about 5 km from Erode bus stand, across the Cauvery. Distance to Pallipalayam: Kumarapalayam (Komarapalayam) about 10 km, Bhavani about 12 km, Tiruchengode about 15 km, Sankagiri about 19 km; Veppadai is on the Pallipalayam – Sankari road.</p>
+<p>Besides the 7-day Isha Yoga program, the centre holds free Surya Shakti and Surya Kriya yoga classes, satsang, Devi Pooja and special days such as Mahashivratri, Guru Purnima and International Yoga Day. Contact Isha Yoga Pallipalayam by call or WhatsApp for dates and timings.</p></div>""",
+    "erode": """<div class="en" lang="en" style="margin-top:28px"><h2>Meditation classes in Erode for stress, sleep and focus</h2>
+<p>People from Erode join Isha yoga and meditation classes for many reasons: to sleep better, to feel calmer at work, to improve focus during studies, or simply to have a daily practice. These programs are not a medical treatment; if you have a health condition, please speak to your doctor and mention it when you register.</p></div>""",
+}
+
 
 def free_block(c):
     """Free yoga (Surya Kriya) + meditation section on every town page."""
@@ -454,6 +474,7 @@ def build_centre(c):
 {faq_html(faqs)}
 <p class="upd">தகவல் புதுப்பிக்கப்பட்டது: <time datetime="{TODAY_S}">{TODAY.day} {MONTHS[TODAY.month-1]} {TODAY.year}</time></p>
 
+{EXTRA.get(c["slug"], "")}
 {en_html(c, nearest)}</div>
 {inquiry(c["slug"], f"{n} – அடுத்த வகுப்பு பற்றி அறிய")}
 </div></section>

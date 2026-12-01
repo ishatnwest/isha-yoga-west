@@ -217,3 +217,5 @@ dialog.pop .inq{position:static;border-radius:0 22px 22px 0;height:100%}
 .qlist li{padding:18px 0;border-bottom:1px solid var(--line)}
 .qlist blockquote{margin:0 0 4px;font-family:var(--serif);font-size:18px;line-height:1.6}
 .qlist small{color:var(--muted)}
+
+.dist{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:15.5px}.dist th,.dist td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}.dist th{color:var(--muted);font-weight:500}

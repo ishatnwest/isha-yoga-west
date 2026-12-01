@@ -66,7 +66,7 @@ def intent(kw):
 rows = []
 for slug, kws in TOWN.items():
     for kw in kws:
-        src = "Pattern (no Google data)" if kw.endswith("|pattern") else "Google suggestion"
+        src = "Pattern (no Google data)" if kw.endswith("|pattern") else "Old Pallipalayam site" if kw.endswith("|old") else "Google suggestion"
         kw = kw.split("|")[0]
         reason = next((v for k, v in NOT_TARGETED.items() if k in kw), None)
         if reason:
