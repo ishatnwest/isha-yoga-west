@@ -14,7 +14,7 @@ SITE = {
     "form_endpoint": "https://script.google.com/macros/s/AKfycbxfWO2PWYzjTClSgkYhxpYmt3l0yxhT76M2uHxDMPGKPIKDesjHrHn_ZRXTR7rAnRV-RA/exec",
     # The "Isha Yoga West" Google Sheet (programs, inquiries, volunteers) – owned by the Isha Google account
     "sheet_id": "1Llw5NQfN5Ia4BVX-nKRLVECFHlb9SFVrqbI2CpFUj0Y",
-    "gtag": "",                                      # e.g. G-XXXXXXX or GTM-XXXX (optional)
+    "gtag": "G-8YW2S4BN0N",                                    # e.g. G-XXXXXXX or GTM-XXXX (optional)
 }
 
 # ---------------------------------------------------------------------------

@@ -176,10 +176,10 @@ def _privacy(g):
 <h2>உங்கள் விவரங்களை நீக்க</h2>
 <p>எப்போது வேண்டுமானாலும் <a href="tel:+91{g.SITE['phone']}">{p}</a> எண்ணில் அழைத்தோ <a href="https://wa.me/{g.SITE['whatsapp']}">WhatsApp</a> செய்தோ உங்கள் விவரங்களை நீக்கச் சொல்லலாம்.</p>
 <h2>இணையதளம் பற்றி</h2>
-<p>இந்தத் தளம் விளம்பர cookies எதையும் பயன்படுத்துவதில்லை. 30 வினாடி அறிவிப்பு மீண்டும் மீண்டும் வராமல் இருக்க, உங்கள் உலாவியில் (browser) ஒரு சிறிய குறிப்பு மட்டும் சேமிக்கப்படும். வரைபடம் (Google Maps), வீடியோ (YouTube) போன்றவை அந்தந்த நிறுவனங்களின் சேவைகள்.</p>
+<p>இந்தத் தளம் விளம்பர cookies எதையும் பயன்படுத்துவதில்லை. எத்தனை பேர் எந்தப் பக்கங்களைப் பார்க்கிறார்கள் என்று அறிய Google Analytics பயன்படுத்தப்படுகிறது – இது உங்கள் பெயரையோ எண்ணையோ சேகரிப்பதில்லை. 30 வினாடி அறிவிப்பு மீண்டும் மீண்டும் வராமல் இருக்க, உங்கள் உலாவியில் (browser) ஒரு சிறிய குறிப்பு மட்டும் சேமிக்கப்படும். வரைபடம் (Google Maps), வீடியோ (YouTube) போன்றவை அந்தந்த நிறுவனங்களின் சேவைகள்.</p>
 <div class="en" lang="en" style="margin-top:40px"><h2>Privacy – in short</h2>
 <p>The details you send through the form on this website – name, mobile number, town, the class you are interested in, how you found us, the page and the time – are used only so that an Isha volunteer in your area can call you about classes. They are stored in a private Google Sheet of Isha Yoga West, seen only by the volunteers who coordinate classes, never published on the website, and never sold or shared. To have your details removed at any time, call or WhatsApp {p}.</p>
-<p>The site uses no advertising cookies. A small note is kept in your browser so the 30-second pop-up does not keep returning. Maps and videos are provided by Google Maps and YouTube.</p></div>
+<p>The site uses no advertising cookies. Google Analytics counts visits and pages viewed so we can see which towns people look for; it does not receive your name or number. A small note is kept in your browser so the 30-second pop-up does not keep returning. Maps and videos are provided by Google Maps and YouTube.</p></div>
 <p class="note" style="margin-top:24px">தகவல் புதுப்பிக்கப்பட்டது: {g.TODAY_S}</p>
 </div></section>"""
     g.write(path + "index.html", g.head(title, desc, path, [g.crumbs_schema([("Isha Yoga West", ""), ("தனியுரிமை", path)])]) + g.header(path) + body + g.footer())

@@ -33,7 +33,7 @@
         var a = box.querySelector('.ok a.wa');
         if (a) a.href = 'https://wa.me/' + (c.wa || D.wa) + '?text=' + encodeURIComponent(msg);
         box.classList.add('sent');
-        if (window.gtag) gtag('event', 'generate_lead', { method: 'form', centre: f.centre.value });
+        if (window.gtag) gtag('event', 'generate_lead', { method: 'form', centre: f.centre.value, found_us: (f.source && f.source.value) || '' });
       };
       if (D.endpoint) {
         fetch(D.endpoint, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(fd) }).then(done, done);
