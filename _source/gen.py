@@ -33,7 +33,9 @@ def dates_ta(p):
     return f"{MONTHS[s.month-1]} {s.day} – {MONTHS[e.month-1]} {e.day}, {e.year}"
 
 
-import sheet_programs
+import sheet_programs, quotes as quotes_mod
+QUOTES = [q for q in quotes_mod.load() if q['d'] <= TODAY_S]   # newest first
+QPATH = 'sadhguru-quotes-tamil/'
 ALL_PROGRAMS = list(PROGRAMS) + sheet_programs.load(CENTRES, PROGRAM_TYPES)   # data.py + Google Sheet
 LIVE = sorted([p for p in ALL_PROGRAMS if p["end"] >= TODAY_S], key=lambda p: p["start"])
 def progs_for(slug): return [p for p in LIVE if p["centre"] == slug]
@@ -71,7 +73,7 @@ def fetch_images():
 
 ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
 
-NAV = [("", "முகப்பு"), ("isha-yoga-centres/", "மையங்கள்"), ("isha-yoga-7-day-program/", "7 நாள் வகுப்பு")]
+NAV = [("", "முகப்பு"), ("isha-yoga-centres/", "மையங்கள்"), ("isha-yoga-7-day-program/", "7 நாள் வகுப்பு"), ("sadhguru-quotes-tamil/", "சத்குரு வாசகம்")]
 
 
 def centre_options(sel=None):
@@ -86,9 +88,9 @@ def centre_options(sel=None):
     return "".join(out)
 
 
-def inquiry(sel=None, title="சந்தேகமா? கேளுங்கள்"):
+def inquiry(sel=None, title="சந்தேகமா? கேளுங்கள்", box_id="inq"):
     c = BY.get(sel)
-    return f"""<aside class="inq" id="inq">
+    return f"""<aside class="inq" id="{box_id}">
 <form class="iq" novalidate>
 <h3>{title}</h3>
 <p class="sub">பெயரும் எண்ணும் கொடுங்கள். {E(c["ta"]) + " பகுதி" if c else "உங்கள் பகுதி"} தன்னார்வலர் உங்களை அழைப்பார்.</p>
@@ -165,11 +167,36 @@ def footer(c=None):
 <p>ஈஷா அறக்கட்டளை: <a href="https://isha.sadhguru.org/in/ta">isha.sadhguru.org</a></p></div>
 <div style="grid-column:span 2"><p class="fh">மையங்கள்</p><ul>{links}</ul></div>
 </div></footer>
+{popup(c)}
 <nav class="mbar" aria-label="தொடர்பு"><a class="c" href="tel:+91{p}">அழைக்க</a><a class="w" href="https://wa.me/{w}">WhatsApp</a><a class="i" href="#inq">விவரம் கேட்க</a></nav>
 <script src="/app.js?v={ASSET_V}" defer></script>
 </body>
 </html>
 """
+
+
+POP_FAQ = [
+    ("யோகா அனுபவம் தேவையா?", "தேவையில்லை. முதல்முறை வருபவர்களுக்கான வகுப்பு இது; ஆண்கள், பெண்கள், மாணவர்கள், முதியவர்கள் அனைவரும் கலந்துகொள்ளலாம்."),
+    ("தினமும் எவ்வளவு நேரம்?", "காலை அல்லது மாலை சுமார் இரண்டரை மணி நேரம். உங்கள் வேலை நேரத்திற்கு ஏற்ற பேட்சைத் தேர்ந்தெடுக்கலாம்."),
+    ("கட்டணம், இடம், தேதி?", "ஒவ்வொரு ஊர் வகுப்புக்கும் தனியாக அறிவிக்கப்படும். உங்கள் எண்ணைக் கொடுத்தால் உங்கள் பகுதி தன்னார்வலர் அழைத்து முழு விவரம் சொல்வார்."),
+]
+
+
+def popup(c=None):
+    """Contact popup shown once, 30 seconds after a visitor arrives (see app.js)."""
+    p, w = (phone(c), wa(c)) if c else (SITE["phone"], SITE["whatsapp"])
+    faq = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in POP_FAQ)
+    return f"""<dialog class="pop" id="pop" aria-labelledby="pop-h">
+<button class="pop-x" type="button" aria-label="மூடு" data-close>×</button>
+<div class="pop-grid"><div class="pop-info">
+<p class="pop-k">ஈஷா யோகா வகுப்பு</p>
+<h2 id="pop-h">விவரம் அறிய விரும்புகிறீர்களா?</h2>
+<p>உங்கள் பெயரும் எண்ணும் கொடுங்கள் – {E(c["ta"]) + " பகுதி" if c else "உங்கள் ஊர்"} தன்னார்வலர் அழைத்து அடுத்த வகுப்பு தேதி, நேரம், கட்டணம் சொல்வார்.</p>
+<div class="pop-faq">{faq}</div>
+<p class="pop-direct">இப்போதே பேச: <a href="tel:+91{p}">{fmt_phone(p)}</a> · <a href="https://wa.me/{w}">WhatsApp</a></p>
+</div>
+{inquiry(c["slug"] if c else None, "பெயர் பதிவு – இலவசம்", box_id="pop-inq")}
+</div></dialog>"""
 
 
 def write(path, content):
@@ -444,6 +471,7 @@ def build_home():
 <div>
 <h2>அடுத்து வரும் வகுப்புகள்</h2>
 {program_rows(LIVE, "np-all", "<b>புதிய வகுப்பு தேதிகள் விரைவில் அறிவிக்கப்படும்.</b><br>உங்கள் ஊரைத் தேர்ந்தெடுத்து பெயரைப் பதிவு செய்யுங்கள் – உங்கள் பகுதியில் வகுப்பு அறிவிக்கப்பட்டதும் அழைப்போம்.")}
+{quote_card()}
 <h2 style="margin-top:48px">ஈஷா யோகா பயிற்சி வகுப்புகள் – யாருக்கு?</h2>
 <p>பெண்களுக்கான, மாணவர்களுக்கான, வேலைக்குச் செல்பவர்களுக்கான, முதியவர்களுக்கான – அனைவருக்குமான யோகா மற்றும் தியான வகுப்பு. அதிகாலை அல்லது மாலை பேட்ச். வகுப்பு கட்டணத்துடன் நடைபெறும்; கட்டண விவரம் ஒவ்வொரு வகுப்புக்கும் அறிவிக்கப்படும்.</p>
 <h2 style="margin-top:48px">7 நாள் ஈஷா யோகா வகுப்பு</h2>
@@ -532,6 +560,49 @@ def build_program():
     write(path + "index.html", head(title, desc, path, [course, faq_schema(faqs), crumbs_schema([("Isha Yoga West", ""), ("7 நாள் வகுப்பு", path)])], og_img="images/isha-yoga-west-og.jpg") + header(path) + body + footer())
 
 
+def tdate(d):
+    d = datetime.date.fromisoformat(d)
+    return f"{d.day} {MONTHS[d.month-1]} {d.year}"
+
+
+def quote_card():
+    if not QUOTES:
+        return ""
+    q = QUOTES[0]
+    return f"""<figure class="qcard"><p class="pop-k">இன்றைய சத்குரு வாசகம் · {tdate(q['d'])}</p>
+<blockquote>{E(q['t'])}</blockquote><figcaption>— சத்குரு</figcaption>
+<a href="/{QPATH}">மேலும் சத்குரு வாசகங்கள் →</a></figure>"""
+
+
+def build_quotes():
+    if not QUOTES:
+        return
+    path = QPATH
+    q, rest = QUOTES[0], QUOTES[1:31]
+    title = "Sadhguru Quotes in Tamil – இன்றைய சத்குரு வாசகம் | Isha Yoga West"
+    desc = "சத்குரு தமிழ் பொன்மொழிகள் – இன்றைய சத்குரு வாசகம் (" + tdate(q["d"]) + "): " + q["t"][:90] + "…"
+    person = {"@type": "Person", "name": "Sadhguru", "url": "https://isha.sadhguru.org/in/en/sadhguru"}
+    items = [{"@type": "Quotation", "text": x["t"], "inLanguage": "ta", "creator": person, "datePublished": x["d"], "isBasedOn": x["u"]} for x in QUOTES[:31]]
+    page = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "சத்குரு தமிழ் வாசகங்கள்", "url": f"{DOM}/{path}",
+            "inLanguage": "ta", "dateModified": q["d"], "hasPart": items}
+    lst = "".join(f'<li><blockquote>{E(x["t"])}</blockquote><small><time datetime="{x["d"]}">{tdate(x["d"])}</time> · <a href="{E(x["u"])}" rel="noopener">மூலம்</a></small></li>' for x in rest)
+    body = f"""
+<section class="s"><div class="wrap grid12"><div>
+<div class="crumbs"><a href="/">முகப்பு</a> › சத்குரு வாசகம்</div>
+<h1 style="font-size:clamp(28px,4vw,42px)">இன்றைய சத்குரு வாசகம்</h1>
+<p class="suben" lang="en" style="color:var(--muted)">Sadhguru quotes in Tamil · சத்குரு தமிழ் பொன்மொழிகள்</p>
+<figure class="qcard big"><p class="pop-k"><time datetime="{q['d']}">{tdate(q['d'])}</time></p>
+<blockquote>{E(q['t'])}</blockquote><figcaption>— சத்குரு</figcaption></figure>
+<p class="upd">தினமும் காலை புதிய வாசகம். மூலம்: <a href="{E(q['u'])}" rel="noopener">isha.sadhguru.org</a> – ஈஷா அறக்கட்டளையின் அதிகாரப்பூர்வ இணையதளம்.</p>
+<div class="btns" style="margin:22px 0 10px"><a class="pill o" href="/isha-yoga-7-day-program/">சத்குருவின் 7 நாள் ஈஷா யோகா வகுப்பு</a><a class="pill ghost" href="#inq">அருகிலுள்ள வகுப்பு பற்றி அறிய</a></div>
+<h2 style="margin-top:44px">முந்தைய நாட்களின் சத்குரு வாசகங்கள்</h2>
+<ul class="qlist">{lst}</ul>
+<div class="en" lang="en" style="margin-top:40px"><h2>Daily Sadhguru quotes in Tamil</h2>
+<p>A new quote from Sadhguru in Tamil every day, taken from the official Isha Foundation website. To experience the practices Sadhguru offers, join the 7-day Isha Yoga program (Inner Engineering) held in Tamil across Erode, Salem, Namakkal, Karur and Tiruppur districts.</p></div>
+</div>{inquiry(None, "சத்குருவின் யோகா வகுப்பு – விவரம் கேட்க")}</div></section>"""
+    write(path + "index.html", head(title, desc, path, [page, crumbs_schema([("Isha Yoga West", ""), ("சத்குரு வாசகம்", path)])]) + header(path) + body + footer())
+
+
 def build_search():
     body = f"""
 <section class="s"><div class="wrap grid12"><div>
@@ -559,7 +630,7 @@ def llms_txt():
          f"- {sum(1 for c in CENTRES if c['kind'] == 'permanent')} towns have a permanent Isha Yoga centre; in the other towns the 7-day program is held from time to time in a local hall.",
          f"- General contact: +91 {fmt_phone(SITE['phone'])}. Official Isha Foundation website: https://isha.sadhguru.org", "",
          "## Pages", f"- [Home]({DOM}/): search by town, upcoming programs", f"- [All centres]({DOM}/isha-yoga-centres/)",
-         f"- [7-day Isha Yoga program / Inner Engineering]({DOM}/isha-yoga-7-day-program/)", "", "## Permanent centres"]
+         f"- [7-day Isha Yoga program / Inner Engineering]({DOM}/isha-yoga-7-day-program/)", f"- [Daily Sadhguru quote in Tamil]({DOM}/{QPATH})", "", "## Permanent centres"]
     for c in CENTRES:
         if c["kind"] == "permanent":
             L.append(f"- [Isha Yoga Center {c['en']} ({c['ta']})]({DOM}/{url(c)}): " + (c.get("address_en") or "address to be added") + f"; phone +91 {fmt_phone(phone(c))}")
@@ -595,7 +666,7 @@ def build_assets():
     rb = "".join(f"User-agent: {b}\nAllow: /\nDisallow: /search/\n\n" for b in bots)
     write("robots.txt", rb + f"User-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: {DOM}/sitemap.xml\n")
     write("llms.txt", llms_txt())
-    paths = ["", "isha-yoga-centres/", "isha-yoga-7-day-program/"] + [url(c) for c in CENTRES]
+    paths = ["", "isha-yoga-centres/", "isha-yoga-7-day-program/"] + ([QPATH] if QUOTES else []) + [url(c) for c in CENTRES]
     sm = "".join(f"<url><loc>{DOM}/{p}</loc><lastmod>{TODAY_S}</lastmod></url>" for p in paths)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     write("CNAME", DOM.split("//")[1] + "\n")
@@ -608,6 +679,7 @@ if __name__ == "__main__":
     build_home()
     build_centres_hub()
     build_program()
+    build_quotes()
     build_search()
     build_404()
     for c in CENTRES:

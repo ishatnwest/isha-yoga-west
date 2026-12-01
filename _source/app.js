@@ -41,6 +41,26 @@
     });
   });
 
+  /* 2b. contact popup: once, 30 seconds after arrival; not again for 3 days, never after a form was sent */
+  var pop = document.getElementById('pop');
+  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  document.querySelectorAll('form.iq').forEach(function (f) { f.addEventListener('submit', function () { store.set('iyw_sent', '1'); }); });
+  if (pop && pop.showModal) {
+    var last = Number(store.get('iyw_pop') || 0);
+    var due = !store.get('iyw_sent') && Date.now() - last > 3 * 864e5;
+    var close = function () { pop.close(); };
+    pop.addEventListener('click', function (e) { if (e.target === pop || e.target.hasAttribute('data-close')) close(); });
+    if (due) setTimeout(function () {
+      if (document.hidden || document.querySelector('dialog[open]')) return;
+      var a = document.activeElement;
+      if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;   // visitor is typing in a form already
+      store.set('iyw_pop', String(Date.now()));
+      pop.showModal();
+      if (window.gtag) gtag('event', 'popup_shown');
+    }, 30000);
+  }
+
   /* 3. lead tracking for call / WhatsApp clicks */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a'); if (!a || !window.gtag) return;

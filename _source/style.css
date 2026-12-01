@@ -183,3 +183,30 @@ footer .fh{font-family:var(--serif);font-weight:500;color:var(--ink);font-size:1
 .row.hasimg{justify-content:flex-start}.row.hasimg span{flex:1}
 .pimg{flex:none;width:96px;height:96px;object-fit:cover;border-radius:12px;background:var(--line)}
 @media (max-width:560px){.row{flex-wrap:wrap}.pimg{width:72px;height:72px}.row.hasimg .pill{margin-left:88px}}
+/* contact popup (opens once, 30 s after arrival – app.js) */
+dialog.pop{border:0;padding:0;border-radius:22px;max-width:860px;width:calc(100% - 32px);background:var(--paper);color:var(--ink);box-shadow:0 30px 80px rgba(20,30,22,.35)}
+dialog.pop::backdrop{background:rgba(22,32,25,.55)}
+.pop-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:0}
+.pop-info{padding:34px 30px}
+.pop-info h2{font-family:var(--serif);font-size:clamp(24px,3vw,30px);margin:4px 0 10px}
+.pop-k{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);font-weight:600;margin:0}
+.pop-faq details{border-top:1px solid var(--line);padding:10px 0}
+.pop-faq summary{cursor:pointer;font-weight:600}
+.pop-faq details p{margin:6px 0 0;color:var(--ink2);font-size:15px}
+.pop-direct{margin-top:14px;font-size:15px}
+dialog.pop .inq{position:static;border-radius:0 22px 22px 0;height:100%}
+.pop-x{position:absolute;top:10px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:#fff;font-size:26px;line-height:1;cursor:pointer;color:var(--ink);z-index:2}
+@media (max-width:760px){
+  dialog.pop{margin:auto 0 0;width:100%;max-width:none;max-height:92vh;border-radius:22px 22px 0 0}
+  .pop-grid{grid-template-columns:1fr}.pop-info{padding:26px 20px 6px}
+  dialog.pop .inq{border-radius:0}
+}
+/* Sadhguru quote */
+.qcard{margin:44px 0 0;padding:28px 30px;background:var(--paper);border-left:5px solid var(--orange);border-radius:0 var(--r) var(--r) 0}
+.qcard blockquote{margin:8px 0 6px;font-family:var(--serif);font-size:clamp(19px,2.2vw,23px);line-height:1.65}
+.qcard figcaption{color:var(--muted);margin-bottom:10px}
+.qcard.big{margin-top:18px}.qcard.big blockquote{font-size:clamp(22px,2.8vw,28px)}
+.qlist{list-style:none;padding:0;margin:0}
+.qlist li{padding:18px 0;border-bottom:1px solid var(--line)}
+.qlist blockquote{margin:0 0 4px;font-family:var(--serif);font-size:18px;line-height:1.6}
+.qlist small{color:var(--muted)}
