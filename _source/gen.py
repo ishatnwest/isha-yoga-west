@@ -368,23 +368,23 @@ def en_html(c, nearest):
     if perm:
         h = f"Isha Yoga Center {en} – yoga and meditation classes"
         p1 = (f"Looking for yoga classes in {name}? Isha Yoga Center {en} is the permanent Isha yoga centre (Isha Foundation) for {en} and nearby areas"
-              f"{' such as ' + near_s if near else ''}. It conducts the 7-day Isha Yoga program, Inner Engineering, in Tamil, with initiation into Shambhavi Mahamudra Kriya, "
+              f"{' such as the villages listed below' if near else ''}. It conducts the 7-day Isha Yoga program, Inner Engineering, in Tamil, with initiation into Shambhavi Mahamudra Kriya, "
               "a guided yoga and meditation practice you continue at home.")
         p3 = (f"Google Maps listing: {c['listing']}. " if c.get("listing") else "") + (f"Address: {c['address_en']}. " if c.get("address_en") else "") + f"Contact number: {fmt_phone(p_)} (call or WhatsApp)."
     else:
         h = f"Yoga classes in {en} – Isha Yoga"
-        p1 = (f"Looking for yoga classes in {name}? There is no permanent Isha yoga centre in {en}; the 7-day Isha Yoga program of Isha Foundation (Inner Engineering, in Tamil) "
-              f"is held from time to time in a local hall, for people from {en}{' and ' + near_s if near else ''}. It includes initiation into Shambhavi Mahamudra Kriya, "
+        p1 = (f"Looking for yoga classes in {name}? There is no permanent Isha yoga centre here; the 7-day Isha Yoga program of Isha Foundation (Inner Engineering, in Tamil) "
+              f"is held from time to time in a local hall, for people from the town and nearby villages. It includes initiation into Shambhavi Mahamudra Kriya, "
               "a guided yoga and meditation practice you continue at home.")
         p3 = (f"Nearest permanent centre: Isha Yoga Center {nearest['en']}. " if nearest else "") + f"Contact number: {fmt_phone(p_)} (call or WhatsApp)."
     p2 = ("Who can join: men and women – ladies, homemakers, students, working professionals and seniors. No yoga experience is needed; beginners are welcome. "
           "It is a 7-day course; early morning and evening batches are usually offered. Class time, venue and fees are announced on this page for each program.")
-    pf = (f"Free yoga classes in {name}: Isha volunteers conduct free Surya Kriya yoga classes in {en}, open to everyone – ladies, beginners, students and seniors, at no cost. "
+    pf = (f"Free yoga classes in {name}: Isha volunteers conduct free Surya Kriya yoga classes, open to everyone – ladies, beginners, students and seniors, at no cost. "
           f"Meditation classes in {en}: start free with Isha Kriya, a simple guided meditation by Sadhguru, and learn Shambhavi Mahamudra Kriya in the 7-day program. "
-          f"Register your name on this page to hear about the next free yoga class or meditation class in {en}.")
-    pn = (f"<h3>Yoga classes near {near_s}</h3><p>Coming from {near_s}? People from these places join the Isha Yoga programs, free yoga classes and meditation classes in {en} – "
-          f"it is the nearest Isha Yoga {'centre' if perm else 'program venue'} for them. Call {fmt_phone(p_)} for the venue and directions.</p>") if near else ""
-    return f'<div class="en" lang="en" style="margin-top:44px"><h2>{h}</h2><p>{p1}</p>{pn}<p>{pf}</p><p>{p2}</p><p>{p3} Use the form on this page to be told about the next program in {en}.</p></div>'
+          f"Register your name on this page to hear about the next free class.")
+    pn = (f"<h3>Yoga classes near {near_s}</h3><p>People from these places join the Isha Yoga programs, free yoga classes and meditation classes held here – "
+          f"it is their nearest Isha Yoga {'centre' if perm else 'program venue'}. Call {fmt_phone(p_)} for the venue and directions.</p>") if near else ""
+    return f'<div class="en" lang="en" style="margin-top:44px"><h2>{h}</h2><p>{p1}</p>{pn}<p>{pf}</p><p>{p2}</p><p>{p3} Use the form on this page to be told about the next program.</p></div>'
 
 
 def build_centre(c):
