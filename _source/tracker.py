@@ -7,9 +7,9 @@ from keywords import TOWN, COMPETITOR, GENERIC, NOT_TARGETED, STOP
 from data import CENTRES
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
-PAGES = {"home": "index.html", "program": "isha-yoga-7-day-program/index.html", "centres": "isha-yoga-centres/index.html"}
+PAGES = {"home": "index.html", "program": "isha-yoga-7-day-program/index.html", "centres": "isha-yoga-centres/index.html", "free": "free-yoga-classes/index.html"}
 PAGES.update({c["slug"]: f"isha-yoga-{c['slug']}/index.html" for c in CENTRES})
-NAMES = {"home": "Home", "program": "7-day program page", "centres": "All centres page", "article": "(article – not built)"}
+NAMES = {"home": "Home", "program": "7-day program page", "centres": "All centres page", "free": "Free yoga classes page", "article": "(article – not built)"}
 NAMES.update({c["slug"]: f"{c['en']} centre page" for c in CENTRES})
 _cache = {}
 

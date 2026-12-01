@@ -164,6 +164,7 @@ def footer(c=None):
 <div><p class="fh">Isha Yoga West · ஈஷா யோகா மேற்கு மண்டலம்</p>
 <p>ஈரோடு, திருப்பூர், கரூர், நாமக்கல், சேலம் மாவட்டங்களில் ஈஷா தன்னார்வலர்களால் நடத்தப்படும் ஈஷா யோகா வகுப்புகள். சத்குரு வடிவமைத்த ஈஷா அறக்கட்டளை வகுப்புகள்.</p>
 <p>அழைக்க: <a href="tel:+91{p}">{fmt_phone(p)}</a> · <a href="https://wa.me/{w}">WhatsApp</a></p>
+<p><a href="/{FREE_PATH}">இலவச யோகா வகுப்புகள் (சூர்ய க்ரியா)</a> · <a href="/sadhguru-quotes-tamil/">இன்றைய சத்குரு வாசகம்</a></p>
 <p>ஈஷா அறக்கட்டளை: <a href="https://isha.sadhguru.org/in/ta">isha.sadhguru.org</a></p></div>
 <div style="grid-column:span 2"><p class="fh">மையங்கள்</p><ul>{links}</ul></div>
 </div></footer>
@@ -255,7 +256,8 @@ def program_rows(items, list_id, empty_html, show_centre=True):
         reg = p.get("register") or f"/{url(c)}#inq"
         name = f'{E(ptitle(p))} · {c["ta"]}' if show_centre else E(ptitle(p, short=False))
         when = (dates_ta(p) if not one_day(p) else dates_ta(p).split(" – ")[0] + ", " + p["start"][:4])
-        bits = [when] + ([" / ".join(p["batches_ta"])] if p.get("batches_ta") else []) + ([f"கட்டணம் ₹{E(p['fee'])}" if p["fee"].replace(",", "").isdigit() else E(p["fee"])] if p.get("fee") else [])
+        fee = p.get("fee") or ("இலவசம்" if PROGRAM_TYPES[p["type"]].get("free") else "")
+        bits = [when] + ([" / ".join(p["batches_ta"])] if p.get("batches_ta") else []) + ([f"கட்டணம் ₹{E(fee)}" if fee.replace(",", "").isdigit() else E(fee)] if fee else [])
         venue = p.get("venue_ta") or p.get("venue_en")
         bits_v = ""
         if venue:
@@ -305,7 +307,26 @@ def centre_faq(c):
         ("யோகா அனுபவம் தேவையா? யார் கலந்துகொள்ளலாம்?", "யோகா அனுபவம் தேவையில்லை. மாணவர்கள், வேலைக்குச் செல்பவர்கள், இல்லத்தரசிகள், முதியவர்கள் என ஆண்கள், பெண்கள் அனைவரும் கலந்துகொள்ளலாம்."),
         ("வகுப்பு நேரம் என்ன?", "பொதுவாக காலை அல்லது மாலை பேட்ச் உண்டு; தினமும் சுமார் இரண்டரை மணி நேரம். ஒவ்வொரு வகுப்பின் சரியான நேரமும் இந்தப் பக்கத்தில் அறிவிக்கப்படும்."),
         ("கட்டணம் எவ்வளவு? எப்படிப் பதிவு செய்வது?", f"கட்டண விவரம் ஒவ்வொரு வகுப்புக்கும் அறிவிக்கப்படும். இந்தப் பக்கத்தில் உள்ள படிவத்தில் விவரம் அனுப்பலாம், அல்லது {fmt_phone(phone(c))} எண்ணில் அழைக்கலாம் / WhatsApp செய்யலாம்."),
+        (f"{n.split(' – ')[-1]} பகுதியில் இலவச யோகா வகுப்பு உண்டா?", f"ஆம். ஈஷா தன்னார்வலர்கள் {n} பகுதியில் இலவச சூர்ய க்ரியா யோகா வகுப்புகள் நடத்துகிறார்கள். அடுத்த வகுப்பு தேதி அறிய இந்தப் பக்கத்தில் பெயர் பதிவு செய்யுங்கள் அல்லது {fmt_phone(phone(c))} எண்ணில் அழையுங்கள்."),
+        (f"{n.split(' – ')[-1]} பகுதியில் தியான வகுப்பு (meditation class) உண்டா?", "ஆம். 7 நாள் ஈஷா யோகா வகுப்பில் ஷாம்பவி மஹாமுத்ரா க்ரியா என்ற தியானப் பயிற்சி கற்றுத்தரப்படுகிறது. இலவசமாகத் தொடங்க சத்குருவின் ஈஷா க்ரியா தியானம் உள்ளது; தன்னார்வலர்கள் வழிகாட்டுவார்கள்."),
     ]
+
+
+FREE_PATH = "free-yoga-classes/"
+
+
+def free_block(c):
+    """Free yoga (Surya Kriya) + meditation section on every town page."""
+    n, en = c["ta"], c["en"]
+    short = n.split(" – ")[-1]
+    return f"""<h2 id="free" style="margin-top:44px">{short} – இலவச யோகா வகுப்பு & தியான வகுப்புகள்</h2>
+<p>{n} பகுதியில் ஈஷா தன்னார்வலர்கள் <b>இலவச யோகா வகுப்புகள்</b> நடத்துகிறார்கள் – சத்குரு வழங்கும் <b>சூர்ய க்ரியா</b>, உடலுக்கும் மனதுக்கும் சமநிலை தரும் பழமையான ஹட யோகப் பயிற்சி. ஆண்கள், பெண்கள், முதல்முறை வருபவர்கள், முதியவர்கள் அனைவரும் கலந்துகொள்ளலாம்; கட்டணம் இல்லை.</p>
+<ul>
+<li><b>இலவச யோகா பயிற்சி – {short}:</b> அடுத்த இலவச சூர்ய க்ரியா வகுப்பு தேதி, நேரம், இடம் இந்தப் பக்கத்தில் அறிவிக்கப்படும்; பெயர் பதிவு செய்தால் தன்னார்வலர் அழைப்பார்.</li>
+<li><b>பெண்களுக்கான இலவச யோகா வகுப்பு:</b> பெண்கள் தயக்கமின்றி கலந்துகொள்ளலாம்; காலை அல்லது மாலை நேரம்.</li>
+<li><b>தியான வகுப்பு / தியான பயிற்சி – {short}:</b> இலவசமாகத் தொடங்க சத்குருவின் “ஈஷா க்ரியா” என்ற எளிய வழிகாட்டப்பட்ட தியானம்; ஆழமான தியானப் பயிற்சிக்கு 7 நாள் ஈஷா யோகா வகுப்பில் ஷாம்பவி மஹாமுத்ரா க்ரியா.</li>
+</ul>
+<p><a href="/{FREE_PATH}">எல்லா ஊர்களிலும் இலவச யோகா வகுப்புகள் →</a></p>"""
 
 
 def en_html(c, nearest):
@@ -328,7 +349,10 @@ def en_html(c, nearest):
         p3 = (f"Nearest permanent centre: Isha Yoga Center {nearest['en']}. " if nearest else "") + f"Contact number: {fmt_phone(p_)} (call or WhatsApp)."
     p2 = ("Who can join: men and women – ladies, homemakers, students, working professionals and seniors. No yoga experience is needed; beginners are welcome. "
           "It is a 7-day course; early morning and evening batches are usually offered. Class time, venue and fees are announced on this page for each program.")
-    return f'<div class="en" lang="en" style="margin-top:44px"><h2>{h}</h2><p>{p1}</p><p>{p2}</p><p>{p3} Use the form on this page to be told about the next program in {en}.</p></div>'
+    pf = (f"Free yoga classes in {name}: Isha volunteers conduct free Surya Kriya yoga classes in {en}, open to everyone – ladies, beginners, students and seniors, at no cost. "
+          f"Meditation classes in {en}: start free with Isha Kriya, a simple guided meditation by Sadhguru, and learn Shambhavi Mahamudra Kriya in the 7-day program. "
+          f"Register your name on this page to hear about the next free yoga class or meditation class in {en}.")
+    return f'<div class="en" lang="en" style="margin-top:44px"><h2>{h}</h2><p>{p1}</p><p>{pf}</p><p>{p2}</p><p>{p3} Use the form on this page to be told about the next program in {en}.</p></div>'
 
 
 def build_centre(c):
@@ -344,14 +368,14 @@ def build_centre(c):
     short_ta = n.split(" – ")[-1]
 
     if perm:
-        title = f"Isha Yoga Center {en_t} | ஈஷா யோகா {short_ta}"
-        desc = f"Isha Yoga Center {en_t}: yoga & meditation classes. 7 நாள் ஈஷா யோகா வகுப்பு (Inner Engineering) தமிழில். முகவரி, தேதி, அழைக்க {fmt_phone(p_)}."
+        title = f"Isha Yoga Center {en_t} – Free Yoga & Meditation Classes | ஈஷா யோகா {short_ta}"
+        desc = f"Isha Yoga Center {en_t}: free yoga classes (Surya Kriya) & meditation classes. இலவச யோகா வகுப்பு, 7 நாள் ஈஷா யோகா வகுப்பு தமிழில். அழைக்க {fmt_phone(p_)}."
         h1 = f"ஈஷா யோகா மையம் – {n}"
         lead = f"{n} மற்றும் {near_txt} பகுதி மக்களுக்கான நிரந்தர ஈஷா யோகா மையம். சத்குரு வடிவமைத்த 7 நாள் ஈஷா யோகா வகுப்பு இங்கே அவ்வப்போது தமிழில் நடைபெறுகிறது."
         badge = '<span class="badge">நிரந்தர ஈஷா யோகா மையம்</span>'
     else:
-        title = f"Yoga Classes in {en_t} – Isha Yoga | {short_ta}"
-        desc = f"Yoga classes in {en_t}: 7 நாள் ஈஷா யோகா வகுப்பு (Inner Engineering) அவ்வப்போது, தமிழில். அடுத்த வகுப்பு தேதி அறிய பதிவு செய்யுங்கள்."
+        title = f"Free Yoga & Meditation Classes in {en_t} – Isha Yoga | {short_ta}"
+        desc = f"Yoga classes in {en_t}: இலவச யோகா வகுப்பு (சூர்ய க்ரியா), தியான வகுப்பு, 7 நாள் ஈஷா யோகா வகுப்பு தமிழில். அடுத்த வகுப்பு தேதி அறிய பதிவு செய்யுங்கள்."
         h1 = f"ஈஷா யோகா வகுப்புகள் – {n}"
         lead = f"{n}, {near_txt} பகுதி மக்களுக்காக 7 நாள் ஈஷா யோகா வகுப்பு அவ்வப்போது உள்ளூர் மண்டபத்தில் நடைபெறுகிறது. அடுத்த வகுப்பு தேதி அறிவிக்கப்பட்டதும் உங்களுக்குத் தெரிவிக்கிறோம்."
         badge = '<span class="badge hall">அவ்வப்போது 7 நாள் வகுப்பு</span>'
@@ -405,6 +429,8 @@ def build_centre(c):
 <div>
 <h2>{n} – வரவிருக்கும் வகுப்புகள்</h2>
 {program_rows(ps, "np-" + c["slug"], f"<b>அடுத்த வகுப்பு தேதி விரைவில் அறிவிக்கப்படும்.</b><br>பக்கத்தில் உள்ள படிவத்தில் உங்கள் பெயரைப் பதிவு செய்யுங்கள் – {n} பகுதியில் வகுப்பு அறிவிக்கப்பட்டதும் தன்னார்வலர் அழைப்பார்.", show_centre=False)}
+
+{free_block(c)}
 
 <h2 style="margin-top:44px">7 நாள் ஈஷா யோகா வகுப்பு (இன்னர் இன்ஜினியரிங்)</h2>
 <p>சத்குரு வடிவமைத்த இந்த வகுப்பு ஆங்கிலத்தில் “Inner Engineering” என்று அழைக்கப்படுகிறது. 7 நாட்களில் உடல், மனம், உணர்ச்சிகளை சமநிலையில் வைத்திருக்கும் வழிகள் கற்றுத்தரப்பட்டு, நிறைவில் <b>ஷாம்பவி மஹாமுத்ரா க்ரியா</b> தீட்சை வழங்கப்படும். <a href="/isha-yoga-7-day-program/">வகுப்பைப் பற்றி மேலும்</a></p>
@@ -473,6 +499,7 @@ def build_home():
 {program_rows(LIVE, "np-all", "<b>புதிய வகுப்பு தேதிகள் விரைவில் அறிவிக்கப்படும்.</b><br>உங்கள் ஊரைத் தேர்ந்தெடுத்து பெயரைப் பதிவு செய்யுங்கள் – உங்கள் பகுதியில் வகுப்பு அறிவிக்கப்பட்டதும் அழைப்போம்.")}
 {quote_card()}
 <h2 style="margin-top:48px">ஈஷா யோகா பயிற்சி வகுப்புகள் – யாருக்கு?</h2>
+<p><b>இலவச யோகா வகுப்பு:</b> எல்லா {len(CENTRES)} ஊர்களிலும் இலவச சூர்ய க்ரியா யோகா வகுப்புகள் நடைபெறுகின்றன – <a href="/{FREE_PATH}">இலவச யோகா வகுப்புகள் →</a></p>
 <p>பெண்களுக்கான, மாணவர்களுக்கான, வேலைக்குச் செல்பவர்களுக்கான, முதியவர்களுக்கான – அனைவருக்குமான யோகா மற்றும் தியான வகுப்பு. அதிகாலை அல்லது மாலை பேட்ச். வகுப்பு கட்டணத்துடன் நடைபெறும்; கட்டண விவரம் ஒவ்வொரு வகுப்புக்கும் அறிவிக்கப்படும்.</p>
 <h2 style="margin-top:48px">7 நாள் ஈஷா யோகா வகுப்பு</h2>
 <p>சத்குரு வடிவமைத்த ஈஷா யோகா வகுப்பு (இன்னர் இன்ஜினியரிங்) – வாழ்க்கையை அமைதியாகவும் தெளிவாகவும் நடத்துவதற்கான கருவிகள், நிறைவில் ஷாம்பவி மஹாமுத்ரா க்ரியா தீட்சை. <a href="/isha-yoga-7-day-program/">மேலும் அறிய</a></p>
@@ -603,6 +630,46 @@ def build_quotes():
     write(path + "index.html", head(title, desc, path, [page, crumbs_schema([("Isha Yoga West", ""), ("சத்குரு வாசகம்", path)])]) + header(path) + body + footer())
 
 
+def build_free():
+    path = FREE_PATH
+    title = "Free Yoga Classes Near Me – இலவச யோகா வகுப்புகள் (Surya Kriya) | Isha Yoga West"
+    desc = "Free yoga classes (Surya Kriya) & meditation classes near you: ஈரோடு, சேலம், நாமக்கல், கரூர், திருப்பூர் – 26 ஊர்களில் இலவச யோகா பயிற்சி, பெண்களுக்கும்."
+    frees = [p for p in LIVE if PROGRAM_TYPES[p["type"]].get("free")]
+    faqs = [
+        ("ஈஷா இலவச யோகா வகுப்பு எது?", "சத்குரு வழங்கும் சூர்ய க்ரியா – உடலுக்கும் மனதுக்கும் சமநிலை தரும் பழமையான ஹட யோகப் பயிற்சி. மேற்கு மண்டலத்தின் 26 ஊர்களிலும் ஈஷா தன்னார்வலர்கள் இதை இலவசமாக நடத்துகிறார்கள்."),
+        ("எனக்கு அருகில் இலவச யோகா வகுப்பு எங்கே?", "கீழே உள்ள பட்டியலில் உங்கள் ஊரைத் தேர்ந்தெடுங்கள். ஒவ்வொரு ஊரின் பக்கத்திலும் அடுத்த இலவச வகுப்பு தேதியும் இடமும் அறிவிக்கப்படும்."),
+        ("பெண்களுக்கு மட்டும் இலவச யோகா வகுப்பு உண்டா?", "பெண்கள் தயக்கமின்றி கலந்துகொள்ளலாம். பெண்களுக்கான தனி பேட்ச் இருந்தால் உங்கள் ஊரின் பக்கத்தில் அறிவிக்கப்படும்; தன்னார்வலரிடம் கேட்கலாம்."),
+        ("முதல்முறை வருபவர்கள், முதியவர்கள் கலந்துகொள்ளலாமா?", "ஆம். யோகா அனுபவம் தேவையில்லை. உடல்நிலை குறித்த சந்தேகம் இருந்தால் வகுப்புக்கு முன் தன்னார்வலரிடம் சொல்லுங்கள்."),
+        ("இலவச தியான வகுப்பு உண்டா?", "சத்குருவின் ஈஷா க்ரியா என்ற எளிய வழிகாட்டப்பட்ட தியானம் இலவசம். ஆழமான தியானப் பயிற்சிக்கு 7 நாள் ஈஷா யோகா வகுப்பில் ஷாம்பவி மஹாமுத்ரா க்ரியா கற்றுத்தரப்படுகிறது."),
+    ]
+    body = f"""
+<section class="s"><div class="wrap grid12"><div>
+<div class="crumbs"><a href="/">முகப்பு</a> › இலவச யோகா வகுப்புகள்</div>
+<h1 style="font-size:clamp(28px,4vw,42px)">இலவச யோகா வகுப்புகள் – சூர்ய க்ரியா</h1>
+<p class="suben" lang="en" style="color:var(--muted)">Free yoga classes near you · Erode, Salem, Namakkal, Karur, Tiruppur</p>
+<p class="lead">ஈரோடு முதல் சேலம் வரை {len(CENTRES)} ஊர்களில் ஈஷா தன்னார்வலர்கள் இலவச யோகா பயிற்சி நடத்துகிறார்கள் – சத்குரு வழங்கும் சூர்ய க்ரியா. கட்டணம் இல்லை; ஆண்கள், பெண்கள், முதல்முறை வருபவர்கள் அனைவருக்கும்.</p>
+<h2 style="margin-top:36px">வரவிருக்கும் இலவச வகுப்புகள்</h2>
+{program_rows(frees, "np-free", "<b>அடுத்த இலவச வகுப்பு தேதிகள் விரைவில்.</b> கீழே உங்கள் ஊரைத் தேர்ந்தெடுங்கள் அல்லது படிவத்தில் பெயரைப் பதிவு செய்யுங்கள் – தேதி அறிவிக்கப்பட்டதும் அழைப்போம்.")}
+<h2 style="margin-top:44px">சூர்ய க்ரியா – யாருக்கு?</h2>
+<ul>
+<li><b>பெண்களுக்கு</b> – இல்லத்தரசிகள், வேலைக்குச் செல்லும் பெண்கள்; காலை அல்லது மாலை நேரம்.</li>
+<li><b>முதல்முறை வருபவர்களுக்கு</b> – யோகா அனுபவம் தேவையில்லை.</li>
+<li><b>மாணவர்கள், முதியவர்களுக்கு</b> – உடலுக்கும் மனதுக்கும் சமநிலை.</li>
+</ul>
+<h2 style="margin-top:44px">இலவச தியான வகுப்பு</h2>
+<p>தியானம் கற்க விரும்பினால், சத்குருவின் <b>ஈஷா க்ரியா</b> என்ற எளிய வழிகாட்டப்பட்ட தியானத்துடன் இலவசமாகத் தொடங்கலாம். ஆழமான தியானப் பயிற்சிக்கு <a href="/isha-yoga-7-day-program/">7 நாள் ஈஷா யோகா வகுப்பு</a> – ஷாம்பவி மஹாமுத்ரா க்ரியா.</p>
+<h2 style="margin-top:44px">உங்கள் ஊரில் இலவச யோகா வகுப்பு</h2>
+{town_grid(CENTRES)}
+<h2 style="margin-top:44px">அடிக்கடி கேட்கப்படும் கேள்விகள்</h2>
+{faq_html(faqs)}
+<div class="en" lang="en" style="margin-top:40px"><h2>Free yoga classes near me – Surya Kriya by Isha volunteers</h2>
+<p>Looking for free yoga classes near you in Tamil Nadu? Isha volunteers conduct free yoga classes – Surya Kriya, an ancient hatha yoga practice offered by Sadhguru – in all {len(CENTRES)} towns of the West Zone: Erode, Salem, Namakkal, Karur, Tiruppur district and nearby towns. Classes are in Tamil and free of cost.</p>
+<p>Free yoga classes for women and ladies, for beginners and for seniors: no experience is needed, and morning or evening timings are announced with each class. Where a batch only for ladies is arranged, it is announced on that town's page. These are Isha Foundation's free yoga sessions, run locally by volunteers.</p>
+<p>Free meditation classes near me: begin with Isha Kriya, a free guided meditation by Sadhguru, and learn Shambhavi Mahamudra Kriya in the 7-day Isha Yoga program (Inner Engineering). Choose your town above, or register your name to hear about the next Surya Kriya class near you.</p></div>
+</div>{inquiry(None, "இலவச யோகா வகுப்பு – பெயர் பதிவு")}</div></section>"""
+    write(path + "index.html", head(title, desc, path, [faq_schema(faqs), crumbs_schema([("Isha Yoga West", ""), ("இலவச யோகா வகுப்புகள்", path)])]) + header(path) + body + footer())
+
+
 def build_search():
     body = f"""
 <section class="s"><div class="wrap grid12"><div>
@@ -626,11 +693,12 @@ def llms_txt():
          "> Isha Yoga centres and Isha Yoga programs (designed by Sadhguru, Isha Foundation) in Erode, Salem, Namakkal, Karur and Tiruppur districts of Tamil Nadu, India. Run by Isha volunteers. Site language: Tamil, with short English summaries.", "",
          "Key facts:",
          "- Main program: the 7-day Isha Yoga program, called Inner Engineering in English, conducted in Tamil. It ends with initiation into Shambhavi Mahamudra Kriya, a 21-minute daily practice.",
+         f"- Free yoga classes: Isha volunteers conduct free Surya Kriya yoga classes in all {len(CENTRES)} towns; free guided meditation (Isha Kriya) is also offered.",
          "- No yoga experience is needed. Men and women of all ages can join. Morning and evening batches are usually offered; dates, timings, venue and fees are announced on each town's page.",
          f"- {sum(1 for c in CENTRES if c['kind'] == 'permanent')} towns have a permanent Isha Yoga centre; in the other towns the 7-day program is held from time to time in a local hall.",
          f"- General contact: +91 {fmt_phone(SITE['phone'])}. Official Isha Foundation website: https://isha.sadhguru.org", "",
          "## Pages", f"- [Home]({DOM}/): search by town, upcoming programs", f"- [All centres]({DOM}/isha-yoga-centres/)",
-         f"- [7-day Isha Yoga program / Inner Engineering]({DOM}/isha-yoga-7-day-program/)", f"- [Daily Sadhguru quote in Tamil]({DOM}/{QPATH})", "", "## Permanent centres"]
+         f"- [7-day Isha Yoga program / Inner Engineering]({DOM}/isha-yoga-7-day-program/)", f"- [Free yoga classes (Surya Kriya) in all {len(CENTRES)} towns]({DOM}/{FREE_PATH})", f"- [Daily Sadhguru quote in Tamil]({DOM}/{QPATH})", "", "## Permanent centres"]
     for c in CENTRES:
         if c["kind"] == "permanent":
             L.append(f"- [Isha Yoga Center {c['en']} ({c['ta']})]({DOM}/{url(c)}): " + (c.get("address_en") or "address to be added") + f"; phone +91 {fmt_phone(phone(c))}")
@@ -666,7 +734,7 @@ def build_assets():
     rb = "".join(f"User-agent: {b}\nAllow: /\nDisallow: /search/\n\n" for b in bots)
     write("robots.txt", rb + f"User-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: {DOM}/sitemap.xml\n")
     write("llms.txt", llms_txt())
-    paths = ["", "isha-yoga-centres/", "isha-yoga-7-day-program/"] + ([QPATH] if QUOTES else []) + [url(c) for c in CENTRES]
+    paths = ["", "isha-yoga-centres/", "isha-yoga-7-day-program/", FREE_PATH] + ([QPATH] if QUOTES else []) + [url(c) for c in CENTRES]
     sm = "".join(f"<url><loc>{DOM}/{p}</loc><lastmod>{TODAY_S}</lastmod></url>" for p in paths)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     write("CNAME", DOM.split("//")[1] + "\n")
@@ -680,6 +748,7 @@ if __name__ == "__main__":
     build_centres_hub()
     build_program()
     build_quotes()
+    build_free()
     build_search()
     build_404()
     for c in CENTRES:

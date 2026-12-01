@@ -83,8 +83,7 @@ GENERIC = [
     ("yoga classes near me for ladies", "home"), ("yoga classes for ladies near me", "home"), ("yoga classes near me for women", "home"),
     ("yoga classes near me for beginners", "home"), ("yoga classes near me with fees", "home"), ("morning yoga classes near me", "home"),
     ("evening yoga classes near me", "home"), ("early morning yoga classes near me", "home"), ("yoga for beginners near me", "home"),
-    ("free yoga classes near me", "home"),
-    # program
+        # program
     ("isha yoga 7 days program", "program"), ("isha yoga 7 days program cost", "program"), ("isha yoga 7 days program reviews", "program"),
     ("isha yoga program", "program"), ("isha yoga programs for beginners", "program"), ("isha yoga course fees", "program"), ("isha yoga classes fees", "program"),
     ("isha yoga program fees", "program"), ("inner engineering program", "program"), ("inner engineering course", "program"), ("inner engineering tamil", "program"),
@@ -95,7 +94,7 @@ GENERIC = [
     ("ஈஷா யோகா பயிற்சி வகுப்புகள்", "home"), ("ஈஷா யோகா பயிற்சி", "program"), ("ஈஷா யோகா மையம்", "centres"), ("ஈஷா யோகா 7 நாள் வகுப்பு", "program"),
     ("யோகா வகுப்புகள்", "home"), ("யோகா பயிற்சி மையம்", "centres"), ("எனக்கு அருகில் யோகா வகுப்புகள்", "home"), ("எனக்கு அருகில் யோகா மையம்", "centres"),
     ("எனக்கு அருகில் தியான வகுப்புகள்", "home"), ("எனக்கு அருகில் பெண்களுக்கான யோகா வகுப்புகள்", "home"), ("எனக்கு அருகிலுள்ள யோகா வகுப்புகள் கட்டணத்துடன்", "home"),
-    ("எனக்கு அருகில் இலவச யோகா வகுப்புகள்", "home"), ("இலவச யோகா பயிற்சி", "home"), ("தியான வகுப்பு", "home"), ("பெண்கள் யோகா", "home"),
+    ("தியான வகுப்பு", "home"), ("பெண்கள் யோகா", "home"),
     ("ஷாம்பவி மஹாமுத்ரா", "program"), ("ஷாம்பவி மஹாமுத்ரா பயிற்சி", "program"), ("இன்னர் இன்ஜினியரிங்", "program"),
     # informational – would need article pages (not built yet)
     ("தூக்கம் வர யோகா", "article"), ("மன அழுத்தம் குறைய யோகா", "article"), ("ஷாம்பவி மஹாமுத்ரா செய்யும் முறை", "article"),
@@ -106,4 +105,38 @@ GENERIC = [
 NOT_TARGETED = {"kids": "Kids' yoga not offered by these programs", "pregnancy": "Not offered", "aerial": "Not offered",
                 "online": "Online programs are on isha.sadhguru.org", "studio": "Studio intent (fitness)", "retreat": "Not offered locally",
                 "vipassana": "Other tradition", "reviews": "Handled by the Google Maps listing", "photos": "Handled by the Google Maps listing",
-                "services offered": "Handled by the Google Maps listing", "free yoga": "Only if a free class is scheduled (add a free-class page then)"}
+                "services offered": "Handled by the Google Maps listing"}
+
+
+# ---------------------------------------------------------------------------
+# Free yoga (Surya Kriya) + meditation – researched 1 Dec 2026 from Google search suggestions (India).
+# Finding: town-level searches exist only for the bigger towns (Erode, Salem, Karur, Namakkal); small towns show none,
+# so every town gets the same phrases as "pattern" and the big "near me / for ladies / in Tamil" demand goes to the free-classes page.
+# ---------------------------------------------------------------------------
+_FREE_TOWN = {  # slug: (english name used in searches, tamil name)
+    "erode": ("erode", "ஈரோடு"), "perundurai": ("perundurai", "பெருந்துறை"), "bhavani": ("bhavani", "பவானி"),
+    "sathyamangalam": ("sathyamangalam", "சத்தியமங்கலம்"), "gobichettipalayam": ("gobichettipalayam", "கோபி"), "anthiyur": ("anthiyur", "அந்தியூர்"),
+    "kodumudi": ("kodumudi", "கொடுமுடி"), "vellakoil": ("vellakoil", "வெள்ளகோவில்"), "kangeyam": ("kangeyam", "காங்கேயம்"), "karur": ("karur", "கரூர்"),
+    "velayuthampalayam": ("velayuthampalayam", "வேலாயுதம்பாளையம்"), "namakkal": ("namakkal", "நாமக்கல்"), "rasipuram": ("rasipuram", "ராசிபுரம்"),
+    "tiruchengode": ("tiruchengode", "திருச்செங்கோடு"), "pallipalayam": ("pallipalayam", "பள்ளிபாளையம்"), "salem": ("salem", "சேலம்"),
+    "salem-swarnapuri": ("swarnapuri salem", "ஸ்வர்ணபுரி"), "salem-steel-plant": ("salem steel plant", "உருக்காலை"), "salem-gugai": ("gugai salem", "குகை"),
+    "salem-shevapet": ("shevapet salem", "செவ்வாய்பேட்டை"), "sankagiri": ("sankagiri", "சங்ககிரி"), "kunjandiyur": ("kunjandiyur", "குஞ்சாண்டியூர்"),
+    "mettur": ("mettur", "மேட்டூர்"), "mecheri": ("mecheri", "மேச்சேரி"), "jalakandapuram": ("jalakandapuram", "ஜலகண்டாபுரம்"), "attur-vazhapadi": ("attur", "ஆத்தூர்"),
+}
+_SEEN = {"free yoga classes in erode", "free yoga class in salem", "free yoga classes salem for ladies", "meditation classes in erode", "meditation classes in karur",
+         "meditation classes in salem", "meditation class in namakkal"}
+for _slug, (_en, _ta) in _FREE_TOWN.items():
+    _have = {x.split("|")[0] for x in TOWN.get(_slug, [])}
+    for _kw in [f"free yoga classes in {_en}", f"meditation classes in {_en}", f"surya kriya {_en}", f"{_ta} இலவச யோகா", f"{_ta} தியான வகுப்பு"]:
+        if _kw in _have or (_en == "namakkal" and _kw == "meditation classes in namakkal"):
+            continue
+        TOWN.setdefault(_slug, []).append(_kw if _kw in _SEEN else _kw + "|pattern")
+
+GENERIC += [(kw, "free") for kw in [
+    "free yoga classes", "free yoga classes near me", "free yoga classes near me for ladies", "free yoga classes near me only for ladies",
+    "free yoga classes for women", "free yoga classes for ladies near me", "free yoga classes near me for beginners", "free yoga classes near me for seniors",
+    "free yoga class in tamil", "free yoga classes in tamil nadu", "free yoga classes for beginners in tamil", "isha yoga free classes",
+    "isha foundation free yoga classes", "isha foundation free yoga", "isha free yoga sessions", "free isha yoga programs for beginners", "isha yoga free meditation",
+    "surya kriya", "surya kriya isha", "surya kriya classes near me", "surya kriya yoga", "surya kriya sadhguru",
+    "free meditation classes", "free meditation classes near me", "meditation classes for beginners near me",
+    "இலவச யோகா", "இலவச யோகா பயிற்சி", "எனக்கு அருகில் இலவச யோகா வகுப்புகள்", "இலவச யோகா வகுப்பு", "தியான பயிற்சி", "தியான பயிற்சி மையம்", "சூர்ய க்ரியா"]]
