@@ -1,0 +1,62 @@
+# Builds the website from _source and the Google Sheet, and publishes it on GitHub Pages.
+# Runs every 3 hours, when someone presses "Update website now" in the sheet, and when _source changes.
+# One-time: repository Settings > Pages > Source = "GitHub Actions";
+#           Settings > Secrets and variables > Actions > Variables > PROGRAMS_CSV_URL = the sheet's published CSV link.
+name: Build and publish site
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"      # every 3 hours (UTC)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["_source/**", "images/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Get program dates from the Google Sheet
+        env:
+          PROGRAMS_CSV_URL: ${{ vars.PROGRAMS_CSV_URL }}
+        run: python3 _source/sheet_programs.py
+
+      - name: Build pages
+        run: python3 _source/gen.py _site
+
+      - name: Refresh keyword tracker
+        run: |
+          pip install --quiet openpyxl
+          python3 _source/tracker.py _site > /dev/null || true
+
+      - name: Keep a record of program changes
+        run: |
+          git config user.name "isha-yoga-west-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _source/programs.csv _source/keyword-tracker.csv _source/keyword-tracker.xlsx 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Programs updated from Google Sheet" && git push)
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
