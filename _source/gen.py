@@ -686,11 +686,11 @@ def build_free():
 <h2 style="margin-top:36px">வரவிருக்கும் இலவச வகுப்புகள்</h2>
 {program_rows(frees, "np-free", "<b>அடுத்த இலவச வகுப்பு தேதிகள் விரைவில்.</b> கீழே உங்கள் ஊரைத் தேர்ந்தெடுங்கள் அல்லது படிவத்தில் பெயரைப் பதிவு செய்யுங்கள் – தேதி அறிவிக்கப்பட்டதும் அழைப்போம்.")}
 <h2 style="margin-top:44px">சூர்ய சக்தி என்றால் என்ன?</h2>
-<p>சூர்ய சக்தி, உடலமைப்பை சூரியனுடன் ஒத்திசைவாக்கி அதை வலிமையாக்கும் யோகப் பயிற்சி என்று ஈஷா அறக்கட்டளை விளக்குகிறது. சத்குருவின் விளக்கப்படி, சூரியனுடன் தொடர்புடைய மூன்று பயிற்சிகளில் சூர்ய சக்தி முக்கியமாக உடல் வலிமைக்கானது; சூர்ய நமஸ்காரம், சூர்ய க்ரியா ஆகியவை மற்ற இரண்டு.</p>
-<h2 style="margin-top:44px">சூர்ய சக்தியின் பலன்கள்</h2>
+<p>இது உடலமைப்பை சூரியனுடன் ஒத்திசைவாக்கி வலிமையாக்கும் யோகப் பயிற்சி என்று ஈஷா அறக்கட்டளை விளக்குகிறது. சத்குருவின் விளக்கப்படி, சூரியனுடன் தொடர்புடைய மூன்று பயிற்சிகளில் சூர்ய சக்தி முக்கியமாக உடல் வலிமைக்கானது; சூர்ய நமஸ்காரம், சூர்ய க்ரியா ஆகியவை மற்ற இரண்டு.</p>
+<h2 style="margin-top:44px">பலன்கள்</h2>
 <p>ஈஷா அறக்கட்டளை குறிப்பிடும் பலன்கள்:</p>
 <ul><li>இதய வலிமை</li><li>ஆற்றல் அதிகரிப்பு</li><li>செரிமான மண்டலம் சீராகும்</li><li>ஹார்மோன் சமநிலை</li><li>மூட்டுகளின் உராய்வு குறையும்</li><li>மனத் தெளிவும் கவனக்குவிப்பும்</li></ul>
-<p class="note">சூர்ய சக்தி ஒரு யோகப் பயிற்சி; மருத்துவ சிகிச்சைக்கு மாற்று அல்ல.</p>
+<p class="note">இது ஒரு யோகப் பயிற்சி; மருத்துவ சிகிச்சைக்கு மாற்று அல்ல.</p>
 <h2 style="margin-top:44px">யார் கலந்துகொள்ளலாம்? வகுப்புக்கு எப்படி வர வேண்டும்?</h2>
 <ul>
 <li><b>வயது:</b> 7 வயதுக்கு மேற்பட்ட அனைவரும் – பெண்கள், மாணவர்கள், வேலைக்குச் செல்பவர்கள், முதல்முறை வருபவர்கள்.</li>
@@ -699,7 +699,7 @@ def build_free():
 <li><b>உடை, மேட்:</b> தளர்வான ஆடை; யோகா மேட் அல்லது பெட் ஷீட் கொண்டு வரலாம்.</li>
 <li><b>நேரம்:</b> வகுப்பு தொடங்க 10 நிமிடம் முன்பே வந்து அமருங்கள்.</li>
 </ul>
-<p><a href="/surya-kriya/">சூர்ய சக்தி, சூர்ய க்ரியா, சூர்ய நமஸ்காரம் – வேறுபாடு என்ன? →</a></p>
+<p><a href="/surya-kriya/">சூர்ய க்ரியா, சூர்ய நமஸ்காரத்திலிருந்து இது எப்படி வேறுபடுகிறது? →</a></p>
 <h2 style="margin-top:44px">இலவச தியான வகுப்பு</h2>
 <p>தியானம் கற்க விரும்பினால், சத்குருவின் <a href="/isha-kriya-meditation-tamil/"><b>ஈஷா க்ரியா</b></a> என்ற எளிய வழிகாட்டப்பட்ட தியானத்துடன் இலவசமாகத் தொடங்கலாம். ஆழமான தியானப் பயிற்சிக்கு <a href="/isha-yoga-7-day-program/">7 நாள் ஈஷா யோகா வகுப்பு</a> – ஷாம்பவி மஹாமுத்ரா க்ரியா.</p>
 <h2 style="margin-top:44px">உங்கள் ஊரில் இலவச யோகா வகுப்பு</h2>
@@ -707,7 +707,7 @@ def build_free():
 <h2 style="margin-top:44px">அடிக்கடி கேட்கப்படும் கேள்விகள்</h2>
 {faq_html(faqs)}
 <div class="en" lang="en" style="margin-top:40px"><h2>Free yoga classes near me – Surya Shakti by Isha volunteers</h2>
-<p>Looking for free yoga classes near you in Tamil Nadu? Isha volunteers conduct free Surya Shakti yoga classes in all {len(CENTRES)} towns of the West Zone: Erode, Salem, Namakkal, Karur, Tiruppur district and nearby towns. Surya Shakti is an Isha hatha yoga practice that aligns the body with the sun and strengthens it; benefits listed by Isha Foundation include a stronger heart, more energy, better digestion, hormonal balance, less friction in the joints, and clarity and focus. Classes are in Tamil and free of cost.</p>
+<p>Looking for free yoga classes near you in Tamil Nadu? Isha volunteers conduct free Surya Shakti yoga classes in all {len(CENTRES)} towns of the West Zone: Erode, Salem, Namakkal, Karur, Tiruppur district and nearby towns. It is an Isha hatha yoga practice that aligns the body with the sun and strengthens it; benefits listed by Isha Foundation include a stronger heart, more energy, better digestion, hormonal balance, less friction in the joints, and clarity and focus. Classes are in Tamil and free of cost.</p>
 <p>Who can join: anyone above 7 years – women and ladies, beginners, students and seniors; no experience is needed, and seniors should mention any health condition to the volunteer. Where a batch only for ladies is arranged, it is announced on that town's page. These are Isha Foundation's free yoga sessions, run locally by volunteers. Pregnant women, people with a hernia and anyone who had major surgery in the last six months should not attend. Come on an empty stomach (4 hours after a meal), in loose clothes, with a yoga mat or bedsheet. Surya Shakti is not the same as Surya Kriya, a separate 21-step practice taught in Isha Hatha Yoga programs.</p>
 <p>Free meditation classes near me: begin with Isha Kriya, a free guided meditation by Sadhguru, and learn Shambhavi Mahamudra Kriya in the 7-day Isha Yoga program (Inner Engineering). Choose your town above, or register your name to hear about the next free class near you.</p></div>
 <h2 style="margin-top:44px">ஆதாரங்கள் (Sources)</h2><ul class="src"><li><a href="https://isha.sadhguru.org/yoga-meditation/in/ta/surya-shakti" rel="noopener">சூரிய சக்தி – ஈஷா அறக்கட்டளை (தமிழ்)</a></li><li><a href="https://isha.sadhguru.org/in/en/wisdom/article/classical-yoga-surya-kriya-and-surya-shakti" rel="noopener">Classical Yoga: Surya Kriya and Surya Shakti – Isha Foundation</a></li></ul>
