@@ -11,7 +11,9 @@ SITE = {
     "phone": "8300092000",
     "whatsapp": "918300092000",
     # Google Apps Script web-app URL that writes inquiries to the Google Sheet (see _source/apps-script.gs)
-    "form_endpoint": "",
+    "form_endpoint": "https://script.google.com/macros/s/AKfycbxfWO2PWYzjTClSgkYhxpYmt3l0yxhT76M2uHxDMPGKPIKDesjHrHn_ZRXTR7rAnRV-RA/exec",
+    # The "Isha Yoga West" Google Sheet (programs, inquiries, volunteers) – owned by the Isha Google account
+    "sheet_id": "1Llw5NQfN5Ia4BVX-nKRLVECFHlb9SFVrqbI2CpFUj0Y",
     "gtag": "",                                      # e.g. G-XXXXXXX or GTM-XXXX (optional)
 }
 
@@ -180,9 +182,29 @@ PROGRAMS = [
 ]
 
 PROGRAM_TYPES = {
+    # key: ta = full Tamil name, short_ta = short name in lists, en = English name, days = default length (end = start + days - 1)
     "ie": dict(ta="ஈஷா யோகா 7 நாள் வகுப்பு (இன்னர் இன்ஜினியரிங்)", short_ta="ஈஷா யோகா – 7 நாள் வகுப்பு",
-               en="Isha Yoga 7-day program (Inner Engineering)",
+               en="Isha Yoga 7-day program (Inner Engineering)", days=7,
                desc_ta="ஷாம்பவி மஹாமுத்ரா க்ரியா தீட்சையுடன் கூடிய 7 நாள் ஈஷா யோகா வகுப்பு. தமிழில்."),
+    "sathsang": dict(ta="சத்சங்கம் – மாதாந்திர தியான சத்சங்கம்", short_ta="சத்சங்கம்",
+                     en="Sathsang (monthly meditation gathering)", days=1,
+                     desc_ta="ஈஷா தியானிகள் ஒன்றுகூடும் மாதாந்திர சத்சங்கம் – தியானம், சத்குருவின் உரை, பகிர்வு."),
+    "surya-kriya": dict(ta="சூர்ய க்ரியா வகுப்பு", short_ta="சூர்ய க்ரியா", en="Surya Kriya", days=1,
+                        desc_ta="சத்குரு வடிவமைத்த சூர்ய க்ரியா – ஹட யோகப் பயிற்சி வகுப்பு."),
+    "surya-shakti": dict(ta="சூர்ய சக்தி வகுப்பு", short_ta="சூர்ய சக்தி", en="Surya Shakti", days=1,
+                         desc_ta="உடல் வலிமைக்கும் உற்சாகத்துக்குமான சூர்ய சக்தி பயிற்சி வகுப்பு."),
+    "upa-yoga": dict(ta="உப-யோகா வகுப்பு", short_ta="உப-யோகா", en="Upa Yoga", days=1,
+                     desc_ta="அனைவரும் செய்யக்கூடிய எளிய உப-யோகா பயிற்சிகள்."),
+    "yoga-namaskar": dict(ta="யோக நமஸ்காரம் வகுப்பு", short_ta="யோக நமஸ்காரம்", en="Yoga Namaskar", days=1,
+                          desc_ta="முதுகுத்தண்டு, மூட்டுகளுக்கு நலம் தரும் யோக நமஸ்காரம் பயிற்சி."),
+    "angamardana": dict(ta="அங்கமர்தனா வகுப்பு", short_ta="அங்கமர்தனா", en="Angamardana", days=1,
+                        desc_ta="உடல் வலிமையும் உறுதியும் தரும் அங்கமர்தனா ஹட யோகப் பயிற்சி."),
+    "bhuta-shuddhi": dict(ta="பூத சுத்தி வகுப்பு", short_ta="பூத சுத்தி", en="Bhuta Shuddhi", days=1,
+                          desc_ta="ஐம்பூதங்களைச் சுத்திகரிக்கும் பூத சுத்தி பயிற்சி."),
+    "intro": dict(ta="இலவச அறிமுக உரை", short_ta="இலவச அறிமுக உரை", en="Free introductory talk", days=1,
+                  desc_ta="ஈஷா யோகா வகுப்பு பற்றிய இலவச அறிமுக உரை."),
+    "other": dict(ta="ஈஷா நிகழ்ச்சி", short_ta="ஈஷா நிகழ்ச்சி", en="Isha event", days=1,
+                  desc_ta="ஈஷா தன்னார்வலர்கள் நடத்தும் நிகழ்ச்சி."),
 }
 
 # English names of nearby areas (checked against OpenStreetMap, Nov 2026)

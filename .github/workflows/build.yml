@@ -6,7 +6,7 @@ name: Build and publish site
 
 on:
   schedule:
-    - cron: "17 */3 * * *"      # every 3 hours (UTC)
+    - cron: "17 * * * *"        # every hour (UTC): picks up sheet changes and removes finished programs
   workflow_dispatch:
   push:
     branches: [main]
@@ -40,7 +40,9 @@ jobs:
         run: python3 _source/sheet_programs.py
 
       - name: Build pages
-        run: python3 _source/gen.py _site
+        run: |
+          pip install --quiet pillow
+          python3 _source/gen.py _site
 
       - name: Refresh keyword tracker
         run: |

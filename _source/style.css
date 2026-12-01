@@ -179,3 +179,7 @@ footer a{color:var(--muted)}
 .suben{font-family:system-ui,sans-serif;font-size:15px;color:var(--muted);margin:-4px 0 12px;letter-spacing:.01em}
 .upd{font-size:13.5px;color:var(--muted);margin-top:14px}
 footer .fh{font-family:var(--serif);font-weight:500;color:var(--ink);font-size:17px;margin:0 0 8px}
+/* program photo (uploaded by volunteers) */
+.row.hasimg{justify-content:flex-start}.row.hasimg span{flex:1}
+.pimg{flex:none;width:96px;height:96px;object-fit:cover;border-radius:12px;background:var(--line)}
+@media (max-width:560px){.row{flex-wrap:wrap}.pimg{width:72px;height:72px}.row.hasimg .pill{margin-left:88px}}

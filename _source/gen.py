@@ -37,6 +37,37 @@ import sheet_programs
 ALL_PROGRAMS = list(PROGRAMS) + sheet_programs.load(CENTRES, PROGRAM_TYPES)   # data.py + Google Sheet
 LIVE = sorted([p for p in ALL_PROGRAMS if p["end"] >= TODAY_S], key=lambda p: p["start"])
 def progs_for(slug): return [p for p in LIVE if p["centre"] == slug]
+def ptitle(p, short=True):
+    t = PROGRAM_TYPES[p["type"]]
+    return p.get("name") or (t["short_ta"] if short else t["ta"])
+def one_day(p): return p["start"] == p["end"]
+
+
+def fetch_images():
+    """Program photos uploaded by volunteers (Google Drive links) are copied into the site, resized, at build time."""
+    import hashlib, urllib.request, io
+    os.makedirs(os.path.join(OUT, "images", "programs"), exist_ok=True)
+    for p in LIVE:
+        src = p.get("image") or ""
+        if not src:
+            continue
+        m = __import__("re").search(r"(?:id=|/d/)([A-Za-z0-9_-]{20,})", src)
+        dl = f"https://drive.google.com/uc?export=download&id={m.group(1)}" if m and "google" in src else src
+        name = "images/programs/" + hashlib.md5(src.encode()).hexdigest()[:12] + ".jpg"
+        dest = os.path.join(OUT, name)
+        try:
+            if not os.path.exists(dest):
+                raw = urllib.request.urlopen(urllib.request.Request(dl, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read()
+                try:
+                    from PIL import Image
+                    im = Image.open(io.BytesIO(raw)).convert("RGB")
+                    im.thumbnail((1000, 1000))
+                    im.save(dest, "JPEG", quality=80, optimize=True)
+                except ImportError:
+                    open(dest, "wb").write(raw)
+            p["img"] = "/" + name
+        except Exception as ex:                               # a broken photo link never stops the build
+            print("WARNING – program photo not loaded:", src, ex)
 
 ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
 
@@ -180,12 +211,12 @@ def event_schema(p):
     if p.get("venue_en"):
         loc_addr["streetAddress"] = p["venue_en"]
     return {"@context": "https://schema.org", "@type": "Event",
-            "name": f"{t['en']} – {c['en']}", "description": t["desc_ta"],
+            "name": f"{p.get('name') or t['en']} – {c['en']}", "description": t["desc_ta"],
             "startDate": p["start"] + "T06:00:00+05:30", "endDate": p["end"] + "T20:30:00+05:30",
             "eventStatus": "https://schema.org/EventScheduled",
             "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "inLanguage": "ta",
-            "image": [f"{DOM}/images/isha-yoga-west-og.jpg"],
-            "location": {"@type": "Place", "name": p.get("venue_en") or c["en"], "address": loc_addr},
+            "image": [DOM + p["img"] if p.get("img") else f"{DOM}/images/isha-yoga-west-og.jpg"],
+            "location": {"@type": "Place", "name": (p.get("venue_en") or p.get("venue_ta") or c["en"]).split(",")[0], "address": loc_addr},
             "organizer": {"@type": "Organization", "name": f"Isha Yoga {c['en']}", "url": f"{DOM}/{url(c)}"},
             "offers": {"@type": "Offer", "url": p.get("register") or f"{DOM}/{url(c)}", "availability": "https://schema.org/InStock", "validFrom": TODAY_S + "T00:00:00+05:30"}}
 
@@ -193,10 +224,21 @@ def event_schema(p):
 def program_rows(items, list_id, empty_html, show_centre=True):
     rows = []
     for p in items:
-        c, t = BY[p["centre"]], PROGRAM_TYPES[p["type"]]
+        c = BY[p["centre"]]
         reg = p.get("register") or f"/{url(c)}#inq"
-        name = f'{t["short_ta"]} · {c["ta"]}' if show_centre else t["ta"]
-        rows.append(f'<div class="row" data-end="{p["end"]}"><span><b>{name}</b><small>{dates_ta(p)}{" · " + " / ".join(p.get("batches_ta", [])) if p.get("batches_ta") else ""}{"<br>" + E(p["venue_ta"]) if p.get("venue_ta") and not show_centre else ""}</small></span><a class="pill o" href="{reg}">பதிவு செய்ய</a></div>')
+        name = f'{E(ptitle(p))} · {c["ta"]}' if show_centre else E(ptitle(p, short=False))
+        when = (dates_ta(p) if not one_day(p) else dates_ta(p).split(" – ")[0] + ", " + p["start"][:4])
+        bits = [when] + ([" / ".join(p["batches_ta"])] if p.get("batches_ta") else []) + ([f"கட்டணம் ₹{E(p['fee'])}" if p["fee"].replace(",", "").isdigit() else E(p["fee"])] if p.get("fee") else [])
+        venue = p.get("venue_ta") or p.get("venue_en")
+        bits_v = ""
+        if venue:
+            v = E(venue)
+            if p.get("map"):
+                v = f'<a href="{E(p["map"])}">{v}</a>'
+            bits_v = f"<br>இடம்: {v}"
+        img = f'<img class="pimg" src="{p["img"]}" alt="{E(ptitle(p))} – {c["ta"]}" loading="lazy" width="96" height="96">' if p.get("img") else ""
+        btn = "பதிவு செய்ய" if p.get("register") else "விவரம் கேட்க"
+        rows.append(f'<div class="row{" hasimg" if img else ""}" data-end="{p["end"]}">{img}<span><b>{name}</b><small>{" · ".join(bits)}{bits_v}</small></span><a class="pill o" href="{reg}">{btn}</a></div>')
     return f'<div class="rows" data-list="{list_id}">{"".join(rows)}</div><div class="empty" id="{list_id}"{" hidden" if rows else ""}>{empty_html}</div>'
 
 
@@ -478,7 +520,7 @@ def build_program():
 <li>நிறைவில் ஷாம்பவி மஹாமுத்ரா க்ரியா தீட்சை – வீட்டில் தொடர்ந்து செய்ய</li>
 </ul>
 <h2 id="dates" style="margin-top:44px">அடுத்த வகுப்பு தேதிகள்</h2>
-{program_rows(LIVE, "np-prog", "<b>புதிய தேதிகள் விரைவில்.</b> கீழே உங்கள் ஊரைத் தேர்ந்தெடுங்கள் அல்லது படிவத்தில் பெயரைப் பதிவு செய்யுங்கள்.")}
+{program_rows([p for p in LIVE if p["type"] == "ie"], "np-prog", "<b>புதிய தேதிகள் விரைவில்.</b> கீழே உங்கள் ஊரைத் தேர்ந்தெடுங்கள் அல்லது படிவத்தில் பெயரைப் பதிவு செய்யுங்கள்.")}
 <h2 style="margin-top:44px">உங்கள் ஊரில் வகுப்பு</h2>
 {town_grid(CENTRES)}
 <h2 style="margin-top:44px">அடிக்கடி கேட்கப்படும் கேள்விகள்</h2>
@@ -530,7 +572,7 @@ def llms_txt():
         L += ["", "## Upcoming programs"]
         for p in LIVE:
             c = BY[p["centre"]]
-            L.append(f"- {PROGRAM_TYPES[p['type']]['en']}, {c['en']}: {p['start']} to {p['end']}" + (f", {p['venue_en']}" if p.get("venue_en") else ""))
+            L.append(f"- {p.get('name') or PROGRAM_TYPES[p['type']]['en']}, {c['en']}: {p['start']}" + ("" if one_day(p) else f" to {p['end']}") + (f", {p['venue_en']}" if p.get("venue_en") else "") + (f", registration: {p['register']}" if p.get("register") else ""))
     return "\n".join(L) + "\n"
 
 
@@ -539,7 +581,7 @@ def build_assets():
     data = {"base": BASE, "phone": SITE["phone"], "wa": SITE["whatsapp"], "endpoint": SITE["form_endpoint"],
             "centres": [{"s": c["slug"], "u": url(c), "ta": c["ta"], "en": c["en"], "d": c["district"], "dta": DISTRICT_TA[c["district"]],
                          "k": c["kind"], "wa": wa(c), "al": c.get("aliases", []), "nr": c.get("near_ta", [])} for c in CENTRES],
-            "programs": [{"c": p["centre"], "end": p["end"], "t": PROGRAM_TYPES[p["type"]]["short_ta"], "dates": dates_ta(p),
+            "programs": [{"c": p["centre"], "end": p["end"], "t": ptitle(p), "dates": dates_ta(p) if not one_day(p) else dates_ta(p).split(" – ")[0],
                           "b": " / ".join(p.get("batches_ta", []))} for p in LIVE]}
     with open(os.path.join(SRC, "app.js"), encoding="utf-8") as f:
         js = f.read().replace("__DATA__", json.dumps(data, ensure_ascii=False))
@@ -562,6 +604,7 @@ def build_assets():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     build_assets()
+    fetch_images()
     build_home()
     build_centres_hub()
     build_program()

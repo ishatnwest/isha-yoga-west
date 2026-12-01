@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+:root{--green:#26402F;--orange:#CF4520;--paper:#FBF7EF;--line:#E4DCCB;--ink:#1F2A22;--muted:#6B6558}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Noto Sans Tamil","Mukta Malar",system-ui,sans-serif}
+header{background:var(--green);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{font-size:18px}header small{opacity:.8}
+main{max-width:640px;margin:0 auto;padding:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:0 0 12px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+label small{font-weight:400;color:var(--muted)}
+input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--orange);border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 10px;font:inherit;font-size:14px;cursor:pointer}
+button.main{width:100%;margin-top:20px;background:var(--orange);color:#fff;border:0;border-radius:99px;padding:13px;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+button.main:disabled{opacity:.6}
+button.link{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer}
+.msg{padding:10px 12px;border-radius:10px;margin-top:12px;display:none}
+.msg.err{display:block;background:#FDECE7;color:#8A2A10}.msg.ok{display:block;background:#E8F1EA;color:var(--green)}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}
+.item div{flex:1;min-width:0}.item b{display:block}.item small{color:var(--muted);display:block;overflow-wrap:anywhere}
+.item button{flex:none;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.hint{color:var(--muted);font-size:14px;margin:4px 0 0}
+#preview{max-width:160px;border-radius:12px;margin-top:8px;display:none}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div><b>Isha Yoga West</b><br><small>நிகழ்ச்சி சேர்க்க · Add a program</small></div><div id="who"></div></header>
+<main>
+
+<section id="login" class="card">
+<h1>தன்னார்வலர் உள்நுழைவு</h1>
+<p class="hint">Volunteer login – your username and password are given by the website coordinator.</p>
+<label for="u">பயனர்பெயர் <small>Username</small></label><input id="u" autocomplete="username" autocapitalize="none">
+<label for="p">கடவுச்சொல் <small>Password</small></label><input id="p" type="password" autocomplete="current-password">
+<button class="main" id="loginBtn" onclick="login()">உள்நுழை · Log in</button>
+<div class="msg" id="loginMsg"></div>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<h1>புதிய நிகழ்ச்சி</h1>
+<p class="hint">Fill this and press Save. The website updates by itself. Finished programs disappear automatically.</p>
+
+<label for="program">நிகழ்ச்சி <small>Event</small></label><select id="program" onchange="typeChanged()"></select>
+<label for="name">நிகழ்ச்சியின் பெயர் <small>Event name (optional, e.g. டிசம்பர் சத்சங்கம்)</small></label><input id="name" maxlength="120">
+<label for="town">ஊர் <small>Place</small></label><select id="town" onchange="typeChanged()"></select>
+<div class="two">
+<div><label for="start">தொடக்க தேதி <small>Start</small></label><input id="start" type="date" onchange="startChanged()"></div>
+<div><label for="end">முடிவு தேதி <small>End</small></label><input id="end" type="date"></div>
+</div>
+<label for="time">நேரம் <small>Time / batches</small></label><input id="time" placeholder="காலை 6:00 – 8:30; மாலை 6:00 – 8:30">
+<div class="chips" id="timeChips"></div>
+<label for="venue_ta">இடம் (தமிழில்) <small>Venue – hall, street, town</small></label><textarea id="venue_ta" rows="2"></textarea>
+<div class="chips" id="venueChips"></div>
+<label for="venue_en">Venue in English <small>(optional)</small></label><input id="venue_en">
+<label for="map">Google Maps link <small>(optional)</small></label><input id="map" inputmode="url" placeholder="https://maps.app.goo.gl/...">
+<label for="register">பதிவு லிங்க் <small>Registration link (optional)</small></label><input id="register" inputmode="url" placeholder="isha.co/...">
+<label for="fee">கட்டணம் <small>Fee in ₹ (optional; write இலவசம் if free)</small></label><input id="fee" maxlength="40">
+<label for="photo">படம் <small>Photo / poster (optional)</small></label><input id="photo" type="file" accept="image/*" onchange="showPreview()">
+<img id="preview" alt="">
+<button class="main" id="saveBtn" onclick="save()">சேமி · Save</button>
+<div class="msg" id="saveMsg"></div>
+</div>
+
+<div class="card">
+<h2>வரவிருக்கும் நிகழ்ச்சிகள் <small style="font-weight:400;color:var(--muted)">Upcoming</small></h2>
+<div id="list"><p class="hint">Loading…</p></div>
+</div>
+</section>
+</main>
+
+<script>
+var CFG = __CONFIG__;
+var TOKEN = '', ME = null, PHOTO = null;
+var TIMES = ['காலை 6:00 – 8:30', 'மதியம் 10:00 – 12:30', 'மாலை 6:00 – 8:30', 'மாலை 6:00 – 7:30'];
+
+function $(id) { return document.getElementById(id); }
+function opt(sel, values, first) {
+  sel.innerHTML = '';
+  if (first) { var o0 = document.createElement('option'); o0.value = ''; o0.textContent = first; sel.appendChild(o0); }
+  values.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); });
+}
+function msg(id, text, ok) { var m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+function fail(id, btn) { return function (e) { msg(id, (e && e.message) || String(e)); if (btn) $(btn).disabled = false; }; }
+
+function login() {
+  $('loginBtn').disabled = true;
+  google.script.run.withSuccessHandler(function (r) {
+    TOKEN = r.token; ME = r;
+    try { sessionStorage.setItem('iyw', JSON.stringify(r)); } catch (e) {}
+    start();
+  }).withFailureHandler(fail('loginMsg', 'loginBtn')).apiLogin($('u').value, $('p').value);
+}
+$('p').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+
+function logout() { try { sessionStorage.removeItem('iyw'); } catch (e) {} location.reload(); }
+
+function start() {
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('who').innerHTML = '';
+  var s = document.createElement('small'); s.textContent = ME.name + ' · '; $('who').appendChild(s);
+  var b = document.createElement('button'); b.className = 'link'; b.textContent = 'வெளியேறு'; b.onclick = logout; $('who').appendChild(b);
+  opt($('program'), CFG.programs);
+  if (ME.town) { opt($('town'), [ME.town]); } else { opt($('town'), CFG.towns, 'ஊரைத் தேர்ந்தெடுக்கவும் · Choose'); }
+  var tc = $('timeChips'); tc.innerHTML = '';
+  TIMES.forEach(function (t) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + t;
+    b.onclick = function () { var v = $('time').value.trim(); $('time').value = v ? v + '; ' + t : t; };
+    tc.appendChild(b);
+  });
+  typeChanged(); load();
+}
+
+function days() { return CFG.days[CFG.programs.indexOf($('program').value)] || 1; }
+function startChanged() {
+  var s = $('start').value; if (!s) return;
+  var d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + days() - 1);
+  $('end').value = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function typeChanged() {
+  startChanged();
+  var vc = $('venueChips'); vc.innerHTML = '';
+  var isSath = /sathsang/i.test($('program').value);
+  var list = (isSath && CFG.sathsang[$('town').value]) || [];
+  list.forEach(function (x) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'சத்சங்க இடம்: ' + x.v.slice(0, 50);
+    b.onclick = function () { $('venue_ta').value = x.v; if (x.m) $('map').value = x.m; };
+    vc.appendChild(b);
+  });
+}
+
+function showPreview() {
+  var f = $('photo').files[0]; PHOTO = null; $('preview').style.display = 'none';
+  if (!f) return;
+  var img = new Image(), url = URL.createObjectURL(f);
+  img.onload = function () {
+    var max = 1400, w = img.width, h = img.height, k = Math.min(1, max / Math.max(w, h));
+    var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    var data = c.toDataURL('image/jpeg', 0.82);
+    PHOTO = { type: 'image/jpeg', data: data.split(',')[1] };
+    $('preview').src = data; $('preview').style.display = 'block';
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = function () { msg('saveMsg', 'இந்தப் படத்தைத் திறக்க முடியவில்லை. JPG அல்லது PNG படம் தேர்ந்தெடுக்கவும்.'); };
+  img.src = url;
+}
+
+function save() {
+  var f = { program: $('program').value, name: $('name').value, town: $('town').value, start: $('start').value, end: $('end').value,
+            time: $('time').value, venue_ta: $('venue_ta').value, venue_en: $('venue_en').value, map: $('map').value,
+            register: $('register').value, fee: $('fee').value, photo: PHOTO };
+  if (!f.town) return msg('saveMsg', 'ஊரைத் தேர்ந்தெடுக்கவும்.');
+  if (!f.start) return msg('saveMsg', 'தொடக்க தேதியைத் தேர்ந்தெடுக்கவும்.');
+  $('saveBtn').disabled = true; msg('saveMsg', 'சேமிக்கிறது…', true);
+  google.script.run.withSuccessHandler(function (r) {
+    $('saveBtn').disabled = false;
+    msg('saveMsg', r.live ? 'சேமிக்கப்பட்டது. இணையதளத்தில் 2–3 நிமிடங்களில் தெரியும்.' : 'சேமிக்கப்பட்டது. இணையதளத்தில் ஒரு மணி நேரத்துக்குள் தெரியும்.', true);
+    ['name', 'start', 'end', 'time', 'venue_ta', 'venue_en', 'map', 'register', 'fee', 'photo'].forEach(function (id) { $(id).value = ''; });
+    PHOTO = null; $('preview').style.display = 'none';
+    load();
+  }).withFailureHandler(fail('saveMsg', 'saveBtn')).apiAdd(TOKEN, f);
+}
+
+function load() {
+  google.script.run.withSuccessHandler(function (items) {
+    var l = $('list'); l.innerHTML = '';
+    if (!items.length) { l.innerHTML = '<p class="hint">இன்னும் நிகழ்ச்சிகள் இல்லை.</p>'; return; }
+    items.forEach(function (x) {
+      var row = document.createElement('div'); row.className = 'item';
+      if (x.image) { var im = document.createElement('img'); im.src = x.image.replace('export=view', 'export=view'); im.alt = ''; row.appendChild(im); }
+      var d = document.createElement('div');
+      var b = document.createElement('b'); b.textContent = (x.name || x.program.split(' (')[0]) + ' · ' + x.town.split(' (')[0]; d.appendChild(b);
+      var s = document.createElement('small'); s.textContent = x.start + (x.end && x.end !== x.start ? ' → ' + x.end : '') + (x.time ? ' · ' + x.time : '') + (String(x.show).toLowerCase() === 'no' ? ' · (மறைக்கப்பட்டது / hidden)' : ''); d.appendChild(s);
+      if (x.venue) { var v = document.createElement('small'); v.textContent = x.venue; d.appendChild(v); }
+      row.appendChild(d);
+      if (x.id && String(x.show).toLowerCase() !== 'no') {
+        var del = document.createElement('button'); del.textContent = 'நீக்கு';
+        del.onclick = function () {
+          if (!window.confirm('இந்த நிகழ்ச்சியை இணையதளத்திலிருந்து நீக்கவா?')) return;
+          google.script.run.withSuccessHandler(load).withFailureHandler(fail('saveMsg')).apiRemove(TOKEN, x.id);
+        };
+        row.appendChild(del);
+      }
+      l.appendChild(row);
+    });
+  }).withFailureHandler(function (e) {
+    if (/session/i.test(String(e && e.message))) logout(); else fail('saveMsg')(e);
+  }).apiList(TOKEN);
+}
+
+try { var saved = JSON.parse(sessionStorage.getItem('iyw') || 'null'); if (saved) { TOKEN = saved.token; ME = saved; start(); } } catch (e) {}
+</script>
+</body>
+</html>

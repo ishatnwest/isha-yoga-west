@@ -6,12 +6,14 @@ load():   turns _source/programs.csv into program entries for gen.py (bad rows a
 
 Sheet columns (row 1 = headers, exactly as set up by the Apps Script):
   Town | Program | Start date | End date | Batch timings | Venue (Tamil) | Venue (English) | Registration link | Show on website
+  | Event name | Image | Fee | Map link | Added by | Added on | ID      (columns 10-16 are filled by the volunteer app; all optional)
 """
 import csv, datetime, io, os, re, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CSV_PATH = os.path.join(HERE, "programs.csv")
-HEADERS = ["Town", "Program", "Start date", "End date", "Batch timings", "Venue (Tamil)", "Venue (English)", "Registration link", "Show on website"]
+HEADERS = ["Town", "Program", "Start date", "End date", "Batch timings", "Venue (Tamil)", "Venue (English)", "Registration link", "Show on website",
+           "Event name", "Image", "Fee", "Map link", "Added by", "Added on", "ID"]
 
 
 def fetch():
@@ -40,6 +42,13 @@ def _date(s):
     return None
 
 
+def _link(s):
+    s = (s or "").strip()
+    if re.match(r"^(isha\.co|www\.)", s, re.I):
+        s = "https://" + s
+    return s if s.startswith("http") else ""
+
+
 def _norm(s):
     return re.sub(r"[\s\-–.&()]", "", (s or "").lower())
 
@@ -61,9 +70,20 @@ def _find_centre(cell, centres):
 
 def _find_type(cell, types):
     n = _norm(cell)
-    for key, t in types.items():
-        if not n or n == key or _norm(t["en"]) in n or n in _norm(t["en"]) or _norm(t["short_ta"]) in n or n in _norm(t["ta"]) or "inner" in n or "7" in n:
+    if not n:
+        return "ie"
+    for key in types:                                   # exact key, e.g. "sathsang"
+        if n == _norm(key):
             return key
+    for key, t in types.items():                        # the label the sheet / app writes: "short_ta (en)"
+        for name in (t["en"], t["short_ta"], t["ta"]):
+            k = _norm(name)
+            if k and (k in n or n in k):
+                return key
+    if "inner" in n or "7" in n or "iyp" in n:
+        return "ie"
+    if "sath" in n or "satsang" in n or "சத்சங்" in n:
+        return "sathsang"
     return None
 
 
@@ -74,13 +94,14 @@ def load(centres, types):
     with open(CSV_PATH, encoding="utf-8-sig") as f:
         rows = list(csv.reader(f))
     for i, r in enumerate(rows[1:], start=2):
-        r = (r + [""] * 9)[:9]
+        r = (r + [""] * 16)[:16]
         if not any(x.strip() for x in r):
             continue
-        town, prog, start, end, batches, v_ta, v_en, reg, show = [x.strip() for x in r]
+        town, prog, start, end, batches, v_ta, v_en, reg, show, name, image, fee, maplink = [x.strip() for x in r[:13]]
         if show.lower() in ("no", "n", "false", "இல்லை", "hide"):
             continue
-        slug, typ, s, e = _find_centre(town, centres), _find_type(prog, types), _date(start), _date(end)
+        slug, typ, s = _find_centre(town, centres), _find_type(prog, types), _date(start)
+        e = _date(end) or s                              # one-day events may leave the end date empty
         if not (slug and typ and s and e):
             problems.append(f"Sheet row {i}: " + ", ".join(m for m, ok in [("town not recognised", slug), ("program not recognised", typ),
                                                                          ("start date unreadable", s), ("end date unreadable", e)] if not ok))
@@ -90,7 +111,8 @@ def load(centres, types):
             continue
         out.append(dict(centre=slug, type=typ, start=s, end=e,
                         batches_ta=[b.strip() for b in re.split(r"[;\n|]", batches) if b.strip()],
-                        venue_ta=v_ta, venue_en=v_en, register=reg if reg.startswith("http") else ""))
+                        venue_ta=v_ta, venue_en=v_en, register=_link(reg), name=name, image=_link(image),
+                        fee=fee, map=_link(maplink)))
     for p in problems:
         print("WARNING –", p)
     return out

@@ -17,8 +17,9 @@ Website inquiry form  ──(Apps Script web app)──►  Google Sheet "Inquir
 4. **Publish ONLY the Programs tab.** File → Share → Publish to web → in the first box choose **Programs** (not "Entire document"),
    in the second box choose **Comma-separated values (.csv)** → Publish → copy the link.
    Never publish the Inquiries tab – it holds people's phone numbers.
-5. **Connect the inquiry form.** Apps Script editor → Deploy → New deployment → type **Web app** →
+5. **Connect the inquiry form and the volunteer app.** Apps Script editor → Deploy → New deployment → type **Web app** →
    Execute as: **Me**, Who has access: **Anyone** → Deploy → copy the **Web app URL**.
+   The same URL is the website's inquiry form endpoint *and* the volunteer app (open it in a browser).
 6. *(Optional)* Email for every inquiry: Apps Script → Project settings → Script properties → add `NOTIFY_EMAIL` = the email address.
 
 ## Part B – GitHub (the team's new account / repository)
@@ -42,22 +43,24 @@ Website inquiry form  ──(Apps Script web app)──►  Google Sheet "Inquir
 3. In the sheet: menu **Isha Yoga West → Turn on automatic publishing**. From now on, any change to the Programs tab goes live
    within about 15 minutes. The menu item **Update website now** publishes immediately.
 
-Without Part C the website still updates by itself every 3 hours.
+Without Part C the website still updates by itself every hour.
 
 ---
 
 ## For volunteers – adding a program (தன்னார்வலர்களுக்கு)
 
-1. Google Sheet → **Programs** tab → next empty row.
-2. **Town (ஊர்)**: choose from the list. **Program**: choose from the list.
-3. **Start date / End date**: double-click the cell and pick the date.
-4. **Batch timings**: e.g. `காலை 6:00 – 8:30; மாலை 6:00 – 8:30` (separate batches with `;`).
-5. **Venue (Tamil)** and **Venue (English)**: hall name, street, town.
-6. **Registration link**: only if there is an online link, otherwise leave empty (people will use the call button and form).
-7. **Show on website**: `Yes`. Use `No` to hide a program without deleting it.
-8. Menu **Isha Yoga West → Check program rows** to catch mistakes. Done – the website updates by itself.
+Volunteers do **not** need the sheet or GitHub. They open the **volunteer app link** (the Apps Script web app URL) in any browser,
+log in with the username and password from the **Volunteers** tab, and fill the form:
 
-Old programs disappear from the website automatically after their end date. No need to delete rows.
+1. **நிகழ்ச்சி / Event** – 7-day program, Sathsang, Surya Kriya … (and an optional name, e.g. "டிசம்பர் சத்சங்கம்").
+2. **ஊர் / Place** – from the list. For Sathsang the saved venue for that town appears as a one-tap button.
+3. **Dates** – the end date fills itself (7 days for the Isha Yoga program, same day for others).
+4. **Time, venue, map link, registration link, fee, photo** – all optional except time/venue are recommended.
+5. **Save** – the row lands in the **Programs** tab and the website updates within minutes (or within the hour).
+
+Finished programs disappear from the website the day after they end, and move to the **Past programs** tab every night.
+**Adding a volunteer:** add a row in the **Volunteers** tab (Name, Username, Password, Active = Yes; optionally a Town to limit them to one town).
+Set Active = No to remove someone.
 
 **Inquiries tab:** each website inquiry appears as a new row with Status `New`. Call the person, then change Status
 (Called / Registered / Not interested / Call later) and write your name in *Volunteer*. Use Data → Create a filter to see only your town.
