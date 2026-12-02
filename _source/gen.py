@@ -37,7 +37,13 @@ import sheet_programs, quotes as quotes_mod
 QUOTES = [q for q in quotes_mod.load() if q['d'] <= TODAY_S]   # newest first
 QPATH = 'sadhguru-quotes-tamil/'
 ALL_PROGRAMS = list(PROGRAMS) + sheet_programs.load(CENTRES, PROGRAM_TYPES)   # data.py + Google Sheet
-LIVE = sorted([p for p in ALL_PROGRAMS if p["end"] >= TODAY_S], key=lambda p: p["start"])
+def _prio(p):
+    """Order on every list: 7-day Isha Yoga first, then free classes, then Sathsang, then the rest; by date within each."""
+    t = p["type"]
+    return 0 if t == "ie" else 1 if PROGRAM_TYPES[t].get("free") else 2 if t == "sathsang" else 3
+
+
+LIVE = sorted([p for p in ALL_PROGRAMS if p["end"] >= TODAY_S], key=lambda p: (_prio(p), p["start"]))
 def progs_for(slug): return [p for p in LIVE if p["centre"] == slug]
 def ptitle(p, short=True):
     t = PROGRAM_TYPES[p["type"]]
