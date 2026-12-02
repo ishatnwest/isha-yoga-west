@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy1.outputs.page_url || steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -63,5 +63,16 @@ jobs:
         with:
           path: _site
 
+      # GitHub's Pages service sometimes fails for a moment ("Fetching artifact metadata failed").
+      # Try once, wait a minute, try again, so a passing glitch doesn't fail the run.
+      - id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retrying
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 60
+
       - id: deploy
+        if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v4
