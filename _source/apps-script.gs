@@ -737,7 +737,7 @@ var STD = [
   { k: 'guests', label: 'Number of guests accompanying you', type: 'number', on: 0, req: 0 },
   { k: 'org', label: 'Organisation / college', type: 'text', on: 0, req: 0 },
   { k: 'age', label: 'Age group', type: 'select', opts: ['Under 18', '18–25', '26–35', '36–50', 'Above 50'], on: 0, req: 0 },
-  { k: 'ie_done', label: 'Have you done the 7-day Isha Yoga program (Inner Engineering)?', type: 'yesno', on: 0, req: 0 }
+  { k: 'ie_done', label: 'Have you completed Inner Engineering / the 7-day Isha Yoga program?', type: 'yesno', on: 0, req: 0 }
 ];
 var TYPES = [['text', 'Short answer'], ['textarea', 'Long answer'], ['number', 'Number'], ['select', 'Dropdown (choose one)'], ['yesno', 'Yes / No'], ['url', 'Link'], ['email', 'Email'], ['tel', 'Phone number']];
 var EVPHOTO = null, QN = 0;
