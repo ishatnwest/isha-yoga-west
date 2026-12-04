@@ -82,5 +82,78 @@
   ],
   "notes": "",
   "state": "open"
+ },
+ {
+  "id": "6bcf2b98",
+  "slug": "content-creator-connect-salem-linga-bhairavi",
+  "title": "Content Creator connect - Salem Linga Bhairavi",
+  "summary": "A one-day meet-and-greet event bringing together local content creators and social media influencers  across Tamil Nadu.",
+  "description": "The event aims to explore opportunities in content creation around Isha Foundation, understand and support Isha’s outreach initiatives, encourage networking and collaboration among creators, and introduce them to the various dimensions and activities of Linga Bhairavi, Salem .\n\nAn opportunity to connect, share ideas, explore creative possibilities and collaborate towards meaningful outreach.",
+  "date": "2026-12-23",
+  "start": "11:30",
+  "end": "19:30",
+  "venue": "Linga Bhairavi Valagam, Opposite Karuppur Govt. Engineering College, Saminaickenpatty, Salem, Tamil Nadu – 636011",
+  "map": "https://share.google/mFU9AbTdQ1BqFrRH0",
+  "town": "",
+  "image": "/images/events/content-creator-connect-salem-linga-bhairavi-10tkvJZR.jpg",
+  "closes": "",
+  "form": [
+   {
+    "k": "first_name",
+    "label": "First name",
+    "type": "text",
+    "req": true
+   },
+   {
+    "k": "last_name",
+    "label": "Last name",
+    "type": "text",
+    "req": true
+   },
+   {
+    "k": "phone",
+    "label": "Contact number",
+    "type": "tel",
+    "req": true
+   },
+   {
+    "k": "email",
+    "label": "Email ID",
+    "type": "email",
+    "req": true
+   },
+   {
+    "k": "city",
+    "label": "Location (City / District)",
+    "type": "text",
+    "req": true
+   },
+   {
+    "k": "social",
+    "label": "Social media handle link (Instagram / YouTube / Other)",
+    "type": "url",
+    "req": true
+   },
+   {
+    "k": "guests",
+    "label": "Number of guests accompanying you",
+    "type": "number",
+    "req": true
+   },
+   {
+    "k": "ie_done",
+    "label": "Have you completed Inner Engineering / the 7-day Isha Yoga program?",
+    "type": "yesno",
+    "req": false
+   },
+   {
+    "k": "q1",
+    "label": "Content niche",
+    "type": "text",
+    "req": true
+   }
+  ],
+  "notes": "",
+  "state": "open"
  }
 ]
