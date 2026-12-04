@@ -14,9 +14,9 @@ var PROGRAMS = ["ஈஷா யோகா – 7 நாள் வகுப்பு
 var PROGRAM_DAYS = [7, 1, 1, 1, 1, 1, 1, 1, 1, 1];      // default length in days, same order as PROGRAMS
 var PROGRAM_HEADERS = ["Town", "Program", "Start date", "End date", "Batch timings", "Venue (Tamil)", "Venue (English)", "Registration link", "Show on website", "Event name", "Image", "Fee", "Map link", "Added by", "Added on", "ID"];
 var INQUIRY_HEADERS = ["Time", "Name", "Phone", "Town", "Town (Tamil)", "Interest", "Page", "Status", "Volunteer", "Notes", "How they found us"];
-var VOLUNTEER_HEADERS = ['Name', 'Username', 'Password', 'Active', 'Town (optional)', 'Last login'];
+var VOLUNTEER_HEADERS = ['Name', 'Username', 'Password', 'Active', 'Town (optional)', 'Last login', 'Role'];
 var SATHSANG_VENUES = {"பள்ளிபாளையம் (Pallipalayam)": [{"v": "Thillai Nagar 1st Street,RV Hospital backside road, Agraharam, Pallipalayam, Namakkal, Tamil Nadu", "m": "https://maps.app.goo.gl/H8FDiRj6q9RpDxT66?g_st=ic", "c": "7010692011"}], "நாமக்கல் (Namakkal)": [{"v": "ஈஷாயோகா மையம், கே.கே. நகர், மோகனூர் ரோடு ,நாமக்கல்.", "m": "https://maps.app.goo.gl/hviYApDFcpeFwFDcA", "c": "9791676733"}], "ஈரோடு (Erode)": [{"v": "நிஷாந்த் ஹால், 164, பெருந்துறை ரோடு, (எம்எல்ஏ ஆபீஸ் அருகில்), பழையபாளையம் ஈரோடு 638009", "m": "https://maps.app.goo.gl/cxfhaF3JAzU21NyZ8", "c": "8300015000"}], "பவானி (Bhavani)": [{"v": "சுவாமி விவேகானந்தா அறக்கட்டளை,அரசு மருத்துவமனை அருகில்,பவானி", "m": "https://maps.app.goo.gl/NX2gH3G5uWe5a9Vj8", "c": "8300095999"}], "காங்கேயம் (Kangeyam)": [{"v": "Raja Matriculation School ,No. 6, 54-A, Ayyasamy Colony, Kangayam, Tamil Nadu 638701", "m": "https://maps.app.goo.gl/dRCi3UDRZM3qFUCNA", "c": "9715181844"}], "வேலாயுதம்பாளையம் (Velayuthampalayam)": [{"v": "Isha yoga center, Kaliyappan thottam, Palathurai, Velayuthampalayam .", "m": "https://maps.app.goo.gl/cjnQ2X8vSwUcpE8Z7", "c": "9487895171"}], "சத்தியமங்கலம் (Sathyamangalam)": [{"v": "Dhyanalinga Complex 2nd floor, SRN School Road, Opposite to Old Bus Stand, Sathyamangalam - 638402", "m": "https://maps.app.goo.gl/kHgbk7axBQ1ZRmm29", "c": "9842179420"}], "கோபிசெட்டிபாளையம் (Gobichettipalayam)": [{"v": "கோபி ஈஷாயோகா சென்டர், சீத்தம்மாள் காலனி -638452", "m": "https://maps.app.goo.gl/LzHitpUputwteGM2A", "c": "8300056000"}], "சேலம் – ஸ்வர்ணபுரி (Salem – Swarnapuri)": [{"v": "Blood & Beyond clinic hall, Ramakrishna road, opp to Bombay opticals, salem 7.", "m": "https://share.google/NgN9xlRlzWE4YVQfz", "c": "9043201315"}], "கொடுமுடி (Kodumudi)": [{"v": "Chandru anna illam Morthiyapalayam", "m": "", "c": ""}], "ராசிபுரம் (Rasipuram)": [{"v": "Saravana Mahal , R. Pattanam Road, Rasipuram,", "m": "https://maps.app.goo.gl/uhzPFpbHek3pwGnh8", "c": "9443570950"}], "ஆத்தூர் & வாழப்பாடி (Attur & Vazhapadi)": [{"v": "Geeth Ragunath hospital, seminar hall,Attur,", "m": "https://maps.app.goo.gl/tyG3F9MLLKgirMB9A?g_st=aw", "c": "9994916996"}], "சேலம் – செவ்வாய்பேட்டை (Salem – Shevapet)": [{"v": "Arun kaanan anna illam, 27, Narayanan street, opp to Gandhi maidanam market, Ammapet 636003.", "m": "https://maps.app.goo.gl/Zr38H1yMEp7ipg5E9", "c": "9345770083"}], "குஞ்சாண்டியூர் (Kunjandiyur)": [{"v": "சத்குரு சந்நிதி, ஈஷா நர்சரி, குஞ்சாண்டியூர்,636404", "m": "https://maps.app.goo.gl/S8u5E3u6UDsDGZU98?g_st=ac", "c": "9487569605"}], "சேலம் – உருக்காலை (Salem – Steel Plant)": [{"v": "salem linga Bhairavi temple, samynaickan patty, opp. govt., engineering college, salem.", "m": "https://maps.app.goo.gl/yfydJEbhHadnNbBJ9?g_st=awb", "c": "9043201315"}], "திருச்செங்கோடு (Tiruchengode)": [{"v": "Siddheswaran, Thondikkaradu, Thiruchengode.", "m": "", "c": "9489981119"}, {"v": "kuppulakshmi akka illam,kollam patti,Thiruchengode.", "m": "https://maps.app.goo.gl/i5g6PN71Hq1xNaCw8?g_st=awb", "c": "9489981119"}], "கரூர் (Karur)": [{"v": "Morning star High School,Sengunthapuram", "m": "https://maps.app.goo.gl/8m3FzZatMY7ALUqE8", "c": "9865653312"}], "மேட்டூர் (Mettur)": [{"v": "திலகா அக்கா இல்லம் டோர் எண் 2/204-A, எம்.டி.சி பள்ளி அருகில், பொன்னகர், மேட்டூர் அணை, பார்வின் மளிகை ஸ்டோர் எதிரில், சரண் இல்லம்", "m": "https://maps.app.goo.gl/TNxqYTHJFgZCQQuKA", "c": "7639930484"}]};    // town label -> [{v: venue, m: map link, c: contact}] from the Sathsang sheet
-var SEED = [["ஆத்தூர் & வாழப்பாடி (Attur & Vazhapadi)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-09", "2026-12-15", "காலை 6:00 – 8:30; மாலை 6:00 – 8:30", "ஸ்ரீ லட்சுமி தரணி கல்யாண மண்டபம், தம்மம்பட்டி மெயின் ரோடு, மல்லியக்கரை – 636107", "Shri Lakshmi Dharani Kalyana Mandapam, Thammampatti Main Road, Malliakarai – 636107", "https://isha.co/Iyp-valapadi", "Yes", "", "", "950", "", "Claude (from isha.co links)", "2026-12-01", "seed-1"], ["கோபிசெட்டிபாளையம் (Gobichettipalayam)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-16", "2026-12-22", "காலை 6:00 – 8:30; மாலை 6:00 – 8:30", "கமலம் திருமண மண்டபம், காமராஜர் சாலை, அத்தாணி – 638502", "Kamalam Thirumana Mandapam, Kamarajar Road, Athani – 638502", "https://isha.co/iyp-athani", "Yes", "", "", "950", "", "Claude (from isha.co links)", "2026-12-01", "seed-2"], ["குஞ்சாண்டியூர் (Kunjandiyur)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-16", "2026-12-22", "காலை 6:00 – 8:30; மதியம் 10:00 – 12:30; மாலை 6:00 – 8:30", "ARS மஹால், 13/159 சேலம் மெயின் ரோடு, குஞ்சாண்டியூர், மேட்டூர் அணை – 636404", "ARS Mahal, 13/159 Salem Main Road, Kunjandiyur, Mettur Dam – 636404", "https://isha.co/iyp-kunjandiyur", "Yes", "", "", "1500", "", "Claude (from isha.co links)", "2026-12-01", "seed-3"], ["திருச்செங்கோடு (Tiruchengode)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-16", "2026-12-22", "காலை 6:00 – 8:30; மாலை 6:00 – 8:30", "டி.ஏ. ராமசாமி அம்மணியம்மாள் திருமண மண்டபம், கோழிக்கால் நத்தம் ரோடு, சேலம் ரோடு, திருச்செங்கோடு – 637211", "T A Ramasamy Ammaniyammal Thirumana Mandapam, Kozhikkal Natham Road, Salem Road, Tiruchengode – 637211", "https://isha.co/IYPI-TCD", "Yes", "", "", "5000", "", "Claude (from isha.co links)", "2026-12-01", "seed-4"], ["ராசிபுரம் (Rasipuram)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-30", "2027-01-05", "காலை 6:00 – 8:30; மதியம் 10:00 – 12:30; மாலை 6:00 – 8:30", "சரவணா மஹால், 57, சுப்ரமணி நகர், ஆர். பட்டணம் ரோடு, ராசிபுரம்", "Saravana Mahal, 57 Subramani Nagar, R. Pattanam Road, Rasipuram", "https://isha.co/iyp-rasipuram", "Yes", "", "", "1500", "", "Claude (from isha.co links)", "2026-12-01", "seed-5"], ["கொடுமுடி (Kodumudi)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-30", "2027-01-05", "காலை 6:00 – 8:30; மதியம் 10:00 – 12:30; மாலை 6:00 – 8:30", "KPS மண்டபம், கரூர் மெயின் ரோடு, நந்தமேடு, கொடுமுடி – 638151", "KPS Mandapam, Karur Main Road, Nanthamedu, Kodumudi – 638151", "https://isha.co/iyp-kodumudi", "Yes", "", "", "950", "", "Claude (from isha.co links)", "2026-12-01", "seed-6"], ["சத்தியமங்கலம் (Sathyamangalam)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-30", "2027-01-05", "காலை 6:00 – 8:30; மாலை 6:00 – 8:30", "சீனிவாசன் திருமண மண்டபம், கே.என். பாளையம் ரோடு, டி.ஜி. புதூர், சத்தியமங்கலம் – 638503", "Seenivasan Thirumana Mandapam, K N Palayam Road, D G Pudur, Sathyamangalam – 638503", "https://isha.co/iyp-sathyamangalam", "Yes", "", "", "950", "", "Claude (from isha.co links)", "2026-12-01", "seed-7"], ["வேலாயுதம்பாளையம் (Velayuthampalayam)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-30", "2027-01-05", "மாலை 6:00 – 8:30", "", "", "https://isha.co/iyp-velayuthampalayam", "Yes", "", "", "950", "", "Claude (from isha.co links)", "2026-12-01", "seed-8"], ["நாமக்கல் (Namakkal)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2027-01-06", "2027-01-12", "", "", "", "https://isha.co/IYPI-NKL", "Yes", "", "", "", "", "Claude (from isha.co links)", "2026-12-01", "seed-9"]];               // programs added when the Programs tab is first created
+var SEED = [["ஆத்தூர் & வாழப்பாடி (Attur & Vazhapadi)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-09", "2026-12-15", "காலை 6:00 – 8:30; மாலை 6:00 – 8:30", "ஸ்ரீ லட்சுமி தரணி கல்யாண மண்டபம், தம்மம்பட்டி மெயின் ரோடு, மல்லியக்கரை – 636107", "Shri Lakshmi Dharani Kalyana Mandapam, Thammampatti Main Road, Malliakarai – 636107", "https://isha.co/Iyp-valapadi", "Yes", "", "", "950", "", "Claude (from isha.co links)", "2026-12-01", "seed-1"], ["கோபிசெட்டிபாளையம் (Gobichettipalayam)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-16", "2026-12-22", "காலை 6:00 – 8:30; மாலை 6:00 – 8:30", "கமலம் திருமண மண்டபம், காமராஜர் சாலை, அத்தாணி – 638502", "Kamalam Thirumana Mandapam, Kamarajar Road, Athani – 638502", "https://isha.co/iyp-athani", "Yes", "", "", "950", "", "Claude (from isha.co links)", "2026-12-01", "seed-2"], ["குஞ்சாண்டியூர் (Kunjandiyur)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-16", "2026-12-22", "காலை 6:00 – 8:30; மதியம் 10:00 – 12:30; மாலை 6:00 – 8:30", "ARS மஹால், 13/159 சேலம் மெயின் ரோடு, குஞ்சாண்டியூர், மேட்டூர் அணை – 636404", "ARS Mahal, 13/159 Salem Main Road, Kunjandiyur, Mettur Dam – 636404", "https://isha.co/iyp-kunjandiyur", "Yes", "", "", "1500", "", "Claude (from isha.co links)", "2026-12-01", "seed-3"], ["திருச்செங்கோடு (Tiruchengode)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-16", "2026-12-22", "காலை 6:00 – 8:30; மாலை 6:00 – 8:30", "டி.ஏ. ராமசாமி அம்மணியம்மாள் திருமண மண்டபம், கோழிக்கால் நத்தம் ரோடு, சேலம் ரோடு, திருச்செங்கோடு – 637211", "T A Ramasamy Ammaniyammal Thirumana Mandapam, Kozhikkal Natham Road, Salem Road, Tiruchengode – 637211", "https://isha.co/IYPI-TCD", "Yes", "", "", "5000", "", "Claude (from isha.co links)", "2026-12-01", "seed-4"], ["ராசிபுரம் (Rasipuram)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-30", "2027-01-05", "காலை 6:00 – 8:30; மதியம் 10:00 – 12:30; மாலை 6:00 – 8:30", "சரவணா மஹால், 57, சுப்ரமணி நகர், ஆர். பட்டணம் ரோடு, ராசிபுரம்", "Saravana Mahal, 57 Subramani Nagar, R. Pattanam Road, Rasipuram", "https://isha.co/iyp-rasipuram", "Yes", "", "", "1500", "", "Claude (from isha.co links)", "2026-12-01", "seed-5"], ["கொடுமுடி (Kodumudi)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-30", "2027-01-05", "காலை 6:00 – 8:30; மதியம் 10:00 – 12:30; மாலை 6:00 – 8:30", "KPS மண்டபம், கரூர் மெயின் ரோடு, நந்தமேடு, கொடுமுடி – 638151", "KPS Mandapam, Karur Main Road, Nanthamedu, Kodumudi – 638151", "https://isha.co/iyp-kodumudi", "Yes", "", "", "950", "", "Claude (from isha.co links)", "2026-12-01", "seed-6"], ["சத்தியமங்கலம் (Sathyamangalam)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-30", "2027-01-05", "காலை 6:00 – 8:30; மாலை 6:00 – 8:30", "சீனிவாசன் திருமண மண்டபம், கே.என். பாளையம் ரோடு, டி.ஜி. புதூர், சத்தியமங்கலம் – 638503", "Seenivasan Thirumana Mandapam, K N Palayam Road, D G Pudur, Sathyamangalam – 638503", "https://isha.co/iyp-sathyamangalam", "Yes", "", "", "950", "", "Claude (from isha.co links)", "2026-12-01", "seed-7"], ["வேலாயுதம்பாளையம் (Velayuthampalayam)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2026-12-30", "2027-01-05", "மாலை 6:00 – 8:30", "", "", "https://isha.co/iyp-velayuthampalayam", "Yes", "", "", "950", "", "Claude (from isha.co links)", "2026-12-01", "seed-8"], ["நாமக்கல் (Namakkal)", "ஈஷா யோகா – 7 நாள் வகுப்பு (Isha Yoga 7-day program (Inner Engineering))", "2027-01-06", "2027-01-12", "", "", "", "https://isha.co/IYPI-NKL", "Yes", "", "", "", "", "Claude (from isha.co links)", "2026-12-01", "seed-9"], ["ஈரோடு (Erode)", "சத்சங்கம் (Sathsang (monthly meditation gathering))", "2026-12-06", "2026-12-06", "காலை 11:00", "நிஷாந்த் ஹால், 164, பெருந்துறை ரோடு, (எம்எல்ஏ ஆபீஸ் அருகில்), பழையபாளையம் ஈரோடு 638009", "", "https://online.sadhguru.org/event-register?event=23645-monthly-satsang-in-person-erode-6-dec-2026-23645", "Yes", "மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு", "", "", "https://maps.app.goo.gl/cxfhaF3JAzU21NyZ8", "Claude (from Isha registration site)", "12/1/2026 22:26:42", "sat-dec-23645"], ["பள்ளிபாளையம் (Pallipalayam)", "சத்சங்கம் (Sathsang (monthly meditation gathering))", "2026-12-06", "2026-12-06", "காலை 11:00", "", "Thillai Nagar 1st Street,RV Hospital backside road, Agraharam, Pallipalayam, Namakkal, Tamil Nadu", "https://online.sadhguru.org/event-register?event=23646-monthly-satsang-in-person-pallipalayam-6-dec-2026-23646", "Yes", "மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு", "", "", "https://maps.app.goo.gl/H8FDiRj6q9RpDxT66?g_st=ic", "Claude (from Isha registration site)", "12/1/2026 22:26:42", "sat-dec-23646"], ["பவானி (Bhavani)", "சத்சங்கம் (Sathsang (monthly meditation gathering))", "2026-12-06", "2026-12-06", "காலை 7:30", "சுவாமி விவேகானந்தா அறக்கட்டளை,அரசு மருத்துவமனை அருகில்,பவானி", "", "https://online.sadhguru.org/event-register?event=23647-monthly-satsang-in-person-bhavani-6-dec-2026-23647", "Yes", "மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு", "", "", "https://maps.app.goo.gl/NX2gH3G5uWe5a9Vj8", "Claude (from Isha registration site)", "12/1/2026 22:26:43", "sat-dec-23647"], ["கொடுமுடி (Kodumudi)", "சத்சங்கம் (Sathsang (monthly meditation gathering))", "2026-12-06", "2026-12-06", "காலை 7:30", "", "", "https://online.sadhguru.org/event-register?event=23648-monthly-satsang-in-person-kodumudi-6-dec-2026-23648", "Yes", "மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு", "", "", "", "Claude (from Isha registration site)", "12/1/2026 22:26:43", "sat-dec-23648"], ["ஆத்தூர் & வாழப்பாடி (Attur & Vazhapadi)", "சத்சங்கம் (Sathsang (monthly meditation gathering))", "2026-12-06", "2026-12-06", "காலை 7:30", "", "Geeth Ragunath hospital, seminar hall,Attur,", "https://online.sadhguru.org/event-register?event=23649-monthly-satsang-in-person-attur-6-dec-2026-23649", "Yes", "மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு", "", "", "https://maps.app.goo.gl/tyG3F9MLLKgirMB9A?g_st=aw", "Claude (from Isha registration site)", "12/1/2026 22:26:43", "sat-dec-23649"], ["வேலாயுதம்பாளையம் (Velayuthampalayam)", "சத்சங்கம் (Sathsang (monthly meditation gathering))", "2026-12-06", "2026-12-06", "காலை 7:30", "", "Isha yoga center, Kaliyappan thottam, Palathurai, Velayuthampalayam .", "https://online.sadhguru.org/event-register?event=23650-monthly-satsang-in-person-velayuthampalayam-6-dec-2026-23650", "Yes", "மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு", "", "", "https://maps.app.goo.gl/cjnQ2X8vSwUcpE8Z7", "Claude (from Isha registration site)", "12/1/2026 22:26:44", "sat-dec-23650"], ["நாமக்கல் (Namakkal)", "சத்சங்கம் (Sathsang (monthly meditation gathering))", "2026-12-06", "2026-12-06", "காலை 7:30", "ஈஷாயோகா மையம், கே.கே. நகர், மோகனூர் ரோடு ,நாமக்கல்.", "", "https://online.sadhguru.org/event-register?event=23652-monthly-satsang-in-person-namakkal-6-dec-2026-23652", "Yes", "மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு", "", "", "https://maps.app.goo.gl/hviYApDFcpeFwFDcA", "Claude (from Isha registration site)", "12/1/2026 22:26:44", "sat-dec-23652"], ["சத்தியமங்கலம் (Sathyamangalam)", "சத்சங்கம் (Sathsang (monthly meditation gathering))", "2026-12-06", "2026-12-06", "காலை 7:30", "", "Dhyanalinga Complex 2nd floor, SRN School Road, Opposite to Old Bus Stand, Sathyamangalam - 638402", "https://online.sadhguru.org/event-register?event=23653-monthly-satsang-in-person-sathyamangalam-6-dec-2026-23653", "Yes", "மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு", "", "", "https://maps.app.goo.gl/kHgbk7axBQ1ZRmm29", "Claude (from Isha registration site)", "12/1/2026 22:26:44", "sat-dec-23653"], ["சேலம் – ஸ்வர்ணபுரி (Salem – Swarnapuri)", "சத்சங்கம் (Sathsang (monthly meditation gathering))", "2026-12-06", "2026-12-06", "காலை 7:30", "", "Blood & Beyond clinic hall, Ramakrishna road, opp to Bombay opticals, salem 7.", "https://online.sadhguru.org/event-register?event=23655-monthly-satsang-in-person-salem-swarnapuri-6-dec-2026-23655", "Yes", "மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு", "", "", "https://share.google/NgN9xlRlzWE4YVQfz", "Claude (from Isha registration site)", "12/1/2026 22:26:45", "sat-dec-23655"], ["கோபிசெட்டிபாளையம் (Gobichettipalayam)", "சத்சங்கம் (Sathsang (monthly meditation gathering))", "2026-12-06", "2026-12-06", "காலை 7:30", "கோபி ஈஷாயோகா சென்டர், சீத்தம்மாள் காலனி -638452", "", "https://online.sadhguru.org/event-register?event=23686-monthly-satsang-in-person-gobi-6-dec-2026-23686", "Yes", "மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு", "", "", "https://maps.app.goo.gl/LzHitpUputwteGM2A", "Claude (from Isha registration site)", "12/1/2026 22:26:45", "sat-dec-23686"], ["ராசிபுரம் (Rasipuram)", "சத்சங்கம் (Sathsang (monthly meditation gathering))", "2026-12-06", "2026-12-06", "காலை 7:30", "", "Saravana Mahal , R. Pattanam Road, Rasipuram,", "https://online.sadhguru.org/event-register?event=23687-monthly-satsang-in-person-rasipuram-6-dec-2026-23687", "Yes", "மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு", "", "", "https://maps.app.goo.gl/uhzPFpbHek3pwGnh8", "Claude (from Isha registration site)", "12/1/2026 22:26:46", "sat-dec-23687"], ["சேலம் – செவ்வாய்பேட்டை (Salem – Shevapet)", "சத்சங்கம் (Sathsang (monthly meditation gathering))", "2026-12-06", "2026-12-06", "காலை 7:30", "", "", "https://online.sadhguru.org/event-register?event=23697-monthly-satsang-in-person-salem-sevvapet-6-dec-2026-23697", "Yes", "மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு", "", "", "", "Claude (from Isha registration site)", "12/1/2026 22:26:46", "sat-dec-23697"]];               // programs added when the Programs tab is first created
 var TZ = 'Asia/Kolkata';
 var SHEET_ID = '1Llw5NQfN5Ia4BVX-nKRLVECFHlb9SFVrqbI2CpFUj0Y';      // the "Isha Yoga West" Google Sheet this script works on
 
@@ -112,7 +112,9 @@ function photoFolder_() {
 }
 
 /* ---------- volunteer app ---------- */
-function doGet() {
+function doGet(e) {
+  var api = e && e.parameter && e.parameter.api;
+  if (api) return json_(publicApi_(api, e.parameter));
   var cfg = JSON.stringify({ towns: TOWNS, programs: PROGRAMS, days: PROGRAM_DAYS, sathsang: SATHSANG_VENUES }).replace(/</g, '\\u003c');
   return HtmlService.createHtmlOutput(APP_HTML.replace('__CONFIG__', function () { return cfg; }))
     .setTitle('Isha Yoga West – நிகழ்ச்சி சேர்க்க')
@@ -128,9 +130,10 @@ function apiLogin(username, password) {
     if (String(rows[i][1]).trim().toLowerCase() === String(username).trim().toLowerCase() &&
         String(rows[i][2]) === String(password) && String(rows[i][3]).toLowerCase() !== 'no') {
       var token = Utilities.getUuid();
-      cache.put('tok_' + token, JSON.stringify({ name: rows[i][0], user: rows[i][1], town: rows[i][4] || '' }), 21600);
+      var admin = String(rows[i][1]).trim().toLowerCase() === 'admin' || String(rows[i][6] || '').trim().toLowerCase() === 'admin';
+      cache.put('tok_' + token, JSON.stringify({ name: rows[i][0], user: rows[i][1], town: rows[i][4] || '', admin: admin }), 21600);
       v.getRange(i + 1, 6).setValue(new Date());
-      return { token: token, name: rows[i][0], town: rows[i][4] || '' };
+      return { token: token, name: rows[i][0], town: rows[i][4] || '', admin: admin };
     }
   }
   cache.put(key, String(Number(cache.get(key) || 0) + 1), 600);
@@ -227,6 +230,8 @@ function doPost(e) {
     var q = sheet_(ss, 'Inquiries');
     if (q.getLastRow() === 0) q.appendRow(INQUIRY_HEADERS);
     var p = (e && e.parameter) || {};
+    if (p.kind === 'event') return json_(eventRegister_(p));
+    if (p.kind === 'interest') return json_(futureInterest_(p));
     var phone = String(p.phone || '').replace(/\D/g, '').slice(-10);
     if (!p.name || phone.length !== 10) return ContentService.createTextOutput('ignored');
     var safe = function (s, n) { return String(s || '').replace(/^[=+\-@]/, "'$&").slice(0, n); };
@@ -292,6 +297,247 @@ function publishIfChanged() {
   if (triggerBuild_()) dp.deleteProperty('DIRTY');
 }
 
+/* ---------- special events (admins create them in the app; the website lists them at /special-events/) ---------- */
+var EVENT_HEADERS = ['ID', 'Slug', 'Title', 'Summary', 'Description', 'Date', 'Start time', 'End time', 'Venue', 'Map link', 'Town', 'Image',
+                     'Registration closes', 'Capacity', 'Contact email', 'Confirmation email', 'Form', 'Status', 'Added by', 'Added on', 'Registrations tab', 'Notes for registrants'];
+var EVENT_EMAIL = 'tnwestregion@gmail.com';       // every registration is emailed here unless the event names another address
+var SITE_PHONE = '8300092000', SITE_URL = 'https://ishatnwest.org';
+var FIELD_TYPES = ['text', 'tel', 'email', 'url', 'number', 'select', 'yesno', 'textarea'];
+
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function eventsSheet_() {
+  var ss = ss_(), sh = sheet_(ss, 'Events');
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(EVENT_HEADERS);
+    sh.getRange(1, 1, 1, EVENT_HEADERS.length).setFontWeight('bold').setBackground('#26402F').setFontColor('#FFFFFF');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 18).setNote('Open = registration open · Closed = registration closed, still shown · Hidden = removed from the website');
+  }
+  var v = ss.getSheetByName('Volunteers');
+  if (v && !v.getRange(1, 7).getValue()) v.getRange(1, 7).setValue('Role').setFontWeight('bold').setBackground('#26402F').setFontColor('#FFFFFF')
+    .setNote('Write Admin here to let this volunteer create special events. The "admin" login is always an admin.');
+  return sh;
+}
+
+function fmtTime_(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, 'HH:mm') : String(v || '').trim(); }
+
+function eventRows_() {
+  var sh = eventsSheet_(), rows = sh.getDataRange().getValues(), out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i];
+    if (!String(r[0]).trim()) continue;
+    var form = [];
+    try { form = JSON.parse(r[16] || '[]'); } catch (e) {}
+    out.push({ row: i + 1, id: String(r[0]), slug: String(r[1]), title: String(r[2]), summary: String(r[3]), description: String(r[4]),
+               date: fmtDate_(r[5]), start: fmtTime_(r[6]), end: fmtTime_(r[7]), venue: String(r[8]), map: String(r[9]), town: String(r[10]),
+               image: String(r[11]), closes: fmtDate_(r[12]), capacity: Number(r[13]) || 0, email: String(r[14] || ''),
+               confirm: String(r[15]).toLowerCase() !== 'no', form: form, status: String(r[17] || 'Open'), by: String(r[18]),
+               tab: String(r[20]), notes: String(r[21] || '') });
+  }
+  return out;
+}
+
+function regCount_(ev) {
+  var t = ss_().getSheetByName(ev.tab);
+  return t ? Math.max(0, t.getLastRow() - 1) : 0;
+}
+
+function eventState_(ev, count) {
+  var today = fmtDate_(new Date());
+  if (ev.status === 'Hidden') return 'hidden';
+  if (ev.date < today) return 'past';
+  if (ev.status === 'Closed' || (ev.closes && ev.closes < today)) return 'closed';
+  if (ev.capacity && count >= ev.capacity) return 'full';
+  return 'open';
+}
+
+function publicApi_(api, q) {
+  if (api === 'events') {
+    return { events: eventRows_().filter(function (ev) { return ev.status !== 'Hidden'; }).map(function (ev) {
+      var n = regCount_(ev);
+      return { id: ev.id, slug: ev.slug, title: ev.title, summary: ev.summary, description: ev.description, date: ev.date, start: ev.start,
+               end: ev.end, venue: ev.venue, map: ev.map, town: ev.town, image: ev.image, closes: ev.closes, form: ev.form,
+               notes: ev.notes, state: eventState_(ev, n) };
+    }) };
+  }
+  if (api === 'status') {
+    var ev = eventRows_().filter(function (x) { return x.id === String(q.id); })[0];
+    if (!ev) return { open: false, state: 'missing' };
+    var st = eventState_(ev, regCount_(ev));
+    return { open: st === 'open', state: st };
+  }
+  if (api === 'img') {                    // only images that belong to a listed event
+    var id = String(q.id || '');
+    var ok = eventRows_().some(function (x) { return x.status !== 'Hidden' && x.image === 'drive:' + id; });
+    if (!ok) return { error: 'not found' };
+    var b = DriveApp.getFileById(id).getBlob();
+    return { type: b.getContentType(), data: Utilities.base64Encode(b.getBytes()) };
+  }
+  return { error: 'unknown' };
+}
+
+/* admins only */
+function admin_(token) {
+  var me = who_(token);
+  if (!me.admin) throw new Error('Only admins can manage special events.');
+  return me;
+}
+
+function apiEventList(token) {
+  admin_(token);
+  return eventRows_().map(function (ev) {
+    var n = regCount_(ev);
+    return { id: ev.id, slug: ev.slug, title: ev.title, date: ev.date, start: ev.start, status: ev.status, state: eventState_(ev, n), count: n,
+             capacity: ev.capacity, tab: ev.tab };
+  }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+}
+
+function apiEventStatus(token, id, status) {
+  admin_(token);
+  if (['Open', 'Closed', 'Hidden'].indexOf(status) < 0) throw new Error('Unknown status');
+  var ev = eventRows_().filter(function (x) { return x.id === String(id); })[0];
+  if (!ev) throw new Error('Event not found');
+  eventsSheet_().getRange(ev.row, 18).setValue(status);
+  triggerBuild_();
+  return true;
+}
+
+function apiEventSave(token, f) {
+  var me = admin_(token);
+  return saveEvent_(f, me.name + ' (' + me.user + ')');
+}
+
+function saveEvent_(f, by) {
+  var clean = function (s, n) { return String(s || '').replace(/^[=+\-@]/, "'$&").slice(0, n || 300).trim(); };
+  var line = function (s, n) { return clean(String(s || '').replace(/[\r\n]+/g, ' '), n); };
+  var link = function (s) { s = line(s, 500); return /^https?:\/\//.test(s) ? s : ''; };
+  var title = line(f.title, 120);
+  if (!title) throw new Error('Event title is needed.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date || '')) throw new Error('Choose the event date.');
+  if (!/^\d{2}:\d{2}$/.test(f.start || '')) throw new Error('Choose the start time.');
+  if (f.end && !/^\d{2}:\d{2}$/.test(f.end)) throw new Error('End time is not valid.');
+  if (f.closes && !/^\d{4}-\d{2}-\d{2}$/.test(f.closes)) throw new Error('Registration close date is not valid.');
+  var email = line(f.email, 120);
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Contact email is not valid.');
+  var form = [], keys = {};
+  (f.form || []).slice(0, 20).forEach(function (q) {
+    var k = String(q.k || '').replace(/[^a-z0-9_]/g, '').slice(0, 20), label = line(q.label, 160);
+    if (!k || !label || keys[k] || FIELD_TYPES.indexOf(q.type) < 0) return;
+    keys[k] = 1;
+    var item = { k: k, label: label, type: q.type, req: !!q.req };
+    if (q.type === 'select') {
+      item.opts = (q.opts || []).map(function (o) { return line(o, 60); }).filter(String).slice(0, 25);
+      if (!item.opts.length) throw new Error('Add the choices for "' + label + '".');
+    }
+    form.push(item);
+  });
+  if (!form.length) throw new Error('Choose at least one question for the registration form.');
+  var sh = eventsSheet_(), all = eventRows_();
+  var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'event';
+  var base = slug, n = 2;
+  while (all.some(function (x) { return x.slug === slug; })) slug = base + '-' + (n++);
+  var img = '';
+  if (f.imagePath && /^\/images\/events\/[\w.\-]+$/.test(f.imagePath)) img = f.imagePath;
+  if (f.photo && f.photo.data) {
+    var blob = Utilities.newBlob(Utilities.base64Decode(f.photo.data), f.photo.type || 'image/jpeg', slug + '.jpg');
+    if (blob.getBytes().length > 4 * 1024 * 1024) throw new Error('Image is too big (max 4 MB).');
+    var file = photoFolder_().createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    img = 'drive:' + file.getId();
+  }
+  var ss = ss_(), tab = ('Reg – ' + title.replace(/[\[\]\*\?\/\\:]/g, ' ')).slice(0, 90), t = tab, m = 2;
+  while (ss.getSheetByName(t)) t = tab.slice(0, 86) + ' ' + (m++);
+  var reg = ss.insertSheet(t);
+  var head = ['Time'].concat(form.map(function (q) { return q.label; })).concat(['Status', 'Notes']);
+  reg.appendRow(head);
+  reg.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#CF4520').setFontColor('#FFFFFF');
+  reg.setFrozenRows(1);
+  reg.getRange(2, head.length - 1, 1000, 1).setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInList(['New', 'Confirmed', 'Called', 'Attended', 'Cancelled'], true).build());
+  var id = Utilities.getUuid().slice(0, 8);
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    sh.appendRow([id, slug, title, line(f.summary, 300), clean(f.description, 5000), f.date, "'" + f.start, f.end ? "'" + f.end : '',
+                  line(f.venue, 300), link(f.map), line(f.town, 80), img, f.closes || '', Number(f.capacity) > 0 ? Math.floor(Number(f.capacity)) : '',
+                  email, f.confirm === false ? 'No' : 'Yes', JSON.stringify(form), 'Open', by, new Date(), t, clean(f.notes, 600)]);
+  } finally { lock.releaseLock(); }
+  var live = triggerBuild_();
+  return { id: id, slug: slug, tab: t, live: live, url: SITE_URL + '/special-events/' + slug + '/' };
+}
+
+/* website registration form -> the event's own tab + email */
+function eventRegister_(p) {
+  if (p.website) return { ok: true };                      // hidden anti-spam field was filled: a bot
+  var ev = eventRows_().filter(function (x) { return x.id === String(p.event); })[0];
+  if (!ev) return { ok: false, state: 'missing' };
+  var sh = ss_().getSheetByName(ev.tab);
+  var count = sh ? sh.getLastRow() - 1 : 0, st = eventState_(ev, count);
+  if (st !== 'open') return { ok: false, state: st };
+  var safe = function (s, n) { return String(s || '').replace(/[\r\n]+/g, ' ').replace(/^[=+\-@]/, "'$&").slice(0, n || 300).trim(); };
+  var vals = [], lines = [], phone = '', mail = '', name = [], bad = [];
+  ev.form.forEach(function (q) {
+    var v = safe(p['f_' + q.k], q.type === 'textarea' ? 1500 : 300);
+    if (q.type === 'tel' && v) { v = v.replace(/\D/g, '').slice(-10); if (v.length !== 10) bad.push(q.label); else phone = v; }
+    if (q.type === 'email' && v) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) bad.push(q.label); else if (!mail) mail = v; }
+    if (q.type === 'number' && v && !/^\d{1,4}$/.test(v)) bad.push(q.label);
+    if (q.type === 'select' && v && (q.opts || []).indexOf(v) < 0 && v !== 'Other') bad.push(q.label);
+    if (q.req && !v) bad.push(q.label);
+    if (/^(first_name|last_name|name)$/.test(q.k) && v) name.push(v);
+    vals.push(q.type === 'tel' && v ? "'" + v : v);
+    lines.push(q.label + ': ' + (v || '–'));
+  });
+  if (bad.length) return { ok: false, state: 'invalid', fields: bad };
+  if (!sh) return { ok: false, state: 'missing' };
+  if (phone) {
+    var ti = -1;
+    ev.form.forEach(function (q, i) { if (q.type === 'tel' && ti < 0) ti = i; });
+    var col = sh.getRange(2, ti + 2, Math.max(1, sh.getLastRow() - 1), 1).getValues();
+    for (var i = 0; i < col.length; i++) if (String(col[i][0]).replace(/\D/g, '').slice(-10) === phone) return { ok: true, dup: true };
+  }
+  sh.appendRow([new Date()].concat(vals).concat(['New', '']));
+  var who = name.join(' ') || phone || 'someone';
+  try {
+    MailApp.sendEmail(ev.email || EVENT_EMAIL, 'Registration – ' + ev.title + ' – ' + who,
+      'New registration for ' + ev.title + ' (' + (count + 1) + (ev.capacity ? ' of ' + ev.capacity : '') + ')\n\n' + lines.join('\n') +
+      '\n\nAll registrations: ' + ss_().getUrl() + '#gid=' + sh.getSheetId());
+  } catch (e) {}
+  if (ev.confirm && mail) {
+    try {
+      var when = Utilities.formatDate(new Date(ev.date + 'T00:00:00'), TZ, 'EEEE, d MMMM yyyy') + ', ' + ampm_(ev.start) + (ev.end ? ' – ' + ampm_(ev.end) : '');
+      MailApp.sendEmail(mail, 'Registration received – ' + ev.title,
+        'Namaskaram ' + (name[0] || '') + ',\n\nThank you for registering for ' + ev.title + '.\n\nWhen: ' + when + '\nWhere: ' + ev.venue +
+        (ev.map ? '\nMap: ' + ev.map : '') + (ev.notes ? '\n\n' + ev.notes : '') +
+        '\n\nEvent page: ' + SITE_URL + '/special-events/' + ev.slug + '/\nQuestions: call or WhatsApp ' + SITE_PHONE.replace(/(\d{5})(\d{5})/, '$1 $2') +
+        '\n\nIsha Yoga West\n(Isha Foundation volunteers, Tamil Nadu West region)',
+        { name: 'Isha Yoga West', replyTo: ev.email || EVENT_EMAIL });
+    } catch (e) {}
+  }
+  return { ok: true };
+}
+
+function ampm_(t) {
+  var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m) return t || '';
+  var h = Number(m[1]), ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return h + ':' + m[2] + ' ' + ap;
+}
+
+/* "Tell me about future special events" form on /special-events/ */
+function futureInterest_(p) {
+  if (p.website) return { ok: true };
+  var phone = String(p.phone || '').replace(/\D/g, '').slice(-10);
+  if (!p.name || phone.length !== 10) return { ok: false, state: 'invalid' };
+  var safe = function (s, n) { return String(s || '').replace(/[\r\n]+/g, ' ').replace(/^[=+\-@]/, "'$&").slice(0, n).trim(); };
+  var sh = sheet_(ss_(), 'Future events interest');
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(['Time', 'Name', 'Phone', 'Email', 'City', 'Status']);
+    sh.getRange(1, 1, 1, 6).setFontWeight('bold').setBackground('#CF4520').setFontColor('#FFFFFF');
+  }
+  sh.appendRow([new Date(), safe(p.name, 80), "'" + phone, safe(p.email, 120), safe(p.city, 80), 'New']);
+  try { MailApp.sendEmail(EVENT_EMAIL, 'Isha Yoga West – interest in future special events: ' + safe(p.name, 80), safe(p.name, 80) + ' – ' + phone + ' – ' + safe(p.email, 120) + ' – ' + safe(p.city, 80) + '\n' + ss_().getUrl()); } catch (e) {}
+  return { ok: true };
+}
+
 /* ---------- the volunteer app page ---------- */
 var APP_HTML = `<!DOCTYPE html>
 <html lang="ta">
@@ -325,7 +571,20 @@ button.link{background:none;border:0;color:#fff;text-decoration:underline;font:i
 .item div{flex:1;min-width:0}.item b{display:block}.item small{color:var(--muted);display:block;overflow-wrap:anywhere}
 .item button{flex:none;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
 .hint{color:var(--muted);font-size:14px;margin:4px 0 0}
-#preview{max-width:160px;border-radius:12px;margin-top:8px;display:none}
+#preview,#evPreview{max-width:160px;border-radius:12px;margin-top:8px;display:none}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tabs button{flex:1;background:#fff;border:1px solid var(--line);border-radius:99px;padding:11px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.fb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.fb .r{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.fb .r:last-child{border-bottom:0}
+.fb .r label{margin:0;font-weight:400;flex:1;display:flex;gap:8px;align-items:center}
+.fb input[type=checkbox]{width:auto}
+.fb .req{flex:none;font-size:13px;color:var(--muted);display:flex;gap:4px;align-items:center}
+.cq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;background:#FCFAF5}
+.cq .two{margin-top:6px}
+button.small{background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;margin-top:10px}
+.sub2{font-size:15px;font-weight:700;margin:22px 0 2px;color:var(--green)}
 .hidden{display:none}
 </style>
 </head>
@@ -343,6 +602,8 @@ button.link{background:none;border:0;color:#fff;text-decoration:underline;font:i
 </section>
 
 <section id="app" class="hidden">
+<div class="tabs hidden" id="tabs"><button id="tabP" class="on" onclick="mode('p')">நிகழ்ச்சி · Program</button><button id="tabE" onclick="mode('e')">Special event</button></div>
+<div id="progArea">
 <div class="card">
 <h1>புதிய நிகழ்ச்சி</h1>
 <p class="hint">Fill this and press Save. The website updates by itself. Finished programs disappear automatically.</p>
@@ -371,6 +632,53 @@ button.link{background:none;border:0;color:#fff;text-decoration:underline;font:i
 <div class="card">
 <h2>வரவிருக்கும் நிகழ்ச்சிகள் <small style="font-weight:400;color:var(--muted)">Upcoming</small></h2>
 <div id="list"><p class="hint">Loading…</p></div>
+</div>
+</div>
+
+<div id="evArea" class="hidden">
+<div class="card">
+<h1>New special event</h1>
+<p class="hint">Special events get their own page on the website (in English), a highlighted banner on the home page while registration is open, and their own registration form. Registrations go to a new tab in the sheet and are emailed to the contact email.</p>
+<p class="sub2">Event details</p>
+<label for="evTitle">Title</label><input id="evTitle" maxlength="120" placeholder="Content Creators Connect – Salem Linga Bhairavi Temple">
+<label for="evSummary">Short summary <small>1–2 lines, shown on cards and in Google</small></label><textarea id="evSummary" rows="2" maxlength="300"></textarea>
+<label for="evDesc">Full description <small>leave a blank line between paragraphs</small></label><textarea id="evDesc" rows="7" maxlength="5000"></textarea>
+<div class="two">
+<div><label for="evDate">Date</label><input id="evDate" type="date"></div>
+<div><label for="evTown">Town page <small>also shown there</small></label><select id="evTown"></select></div>
+</div>
+<div class="two">
+<div><label for="evStart">Starts</label><input id="evStart" type="time"></div>
+<div><label for="evEnd">Ends</label><input id="evEnd" type="time"></div>
+</div>
+<label for="evVenue">Venue</label><input id="evVenue" maxlength="300">
+<label for="evMap">Google Maps link <small>(optional)</small></label><input id="evMap" inputmode="url" placeholder="https://maps.app.goo.gl/...">
+<label for="evPhoto">Image / poster <small>(optional, JPG or PNG)</small></label><input id="evPhoto" type="file" accept="image/*" onchange="evShowPreview()">
+<img id="evPreview" alt="">
+<label for="evNotes">Note for registrants <small>(optional, e.g. "Lunch will be provided. Please carry an ID.")</small></label><textarea id="evNotes" rows="2" maxlength="600"></textarea>
+
+<p class="sub2">Registration</p>
+<div class="two">
+<div><label for="evCloses">Registration closes on <small>(optional)</small></label><input id="evCloses" type="date"></div>
+<div><label for="evCap">Maximum registrations <small>(optional)</small></label><input id="evCap" type="number" min="0" inputmode="numeric"></div>
+</div>
+<label for="evEmail">Send registrations to</label><input id="evEmail" type="email" value="tnwestregion@gmail.com">
+<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="evConfirm" type="checkbox" checked style="width:auto"> Email a confirmation to each person who registers (needs the Email question)</label>
+
+<p class="sub2">Registration form</p>
+<p class="hint">Tick the questions to ask. "Required" means the form cannot be sent without it.</p>
+<div class="fb" id="stdFields"></div>
+<div id="customQs"></div>
+<button type="button" class="small" onclick="addQ()">+ Add your own question</button>
+
+<button class="main" id="evSaveBtn" onclick="evSave()">Create event</button>
+<div class="msg" id="evMsg"></div>
+</div>
+
+<div class="card">
+<h2>Special events</h2>
+<div id="evList"><p class="hint">Loading…</p></div>
+</div>
 </div>
 </section>
 </main>
@@ -415,6 +723,145 @@ function start() {
     tc.appendChild(b);
   });
   typeChanged(); load();
+  if (ME.admin) { $('tabs').classList.remove('hidden'); evInit(); }
+}
+
+/* ---------- special events (admins) ---------- */
+var STD = [
+  { k: 'first_name', label: 'First name', type: 'text', on: 1, req: 1 },
+  { k: 'last_name', label: 'Last name', type: 'text', on: 1, req: 1 },
+  { k: 'phone', label: 'Contact number', type: 'tel', on: 1, req: 1 },
+  { k: 'email', label: 'Email ID', type: 'email', on: 1, req: 1 },
+  { k: 'city', label: 'Location (City / District)', type: 'text', on: 1, req: 1 },
+  { k: 'social', label: 'Social media handle link (Instagram / YouTube / Other)', type: 'url', on: 0, req: 0 },
+  { k: 'guests', label: 'Number of guests accompanying you', type: 'number', on: 0, req: 0 },
+  { k: 'org', label: 'Organisation / college', type: 'text', on: 0, req: 0 },
+  { k: 'age', label: 'Age group', type: 'select', opts: ['Under 18', '18–25', '26–35', '36–50', 'Above 50'], on: 0, req: 0 },
+  { k: 'ie_done', label: 'Have you done the 7-day Isha Yoga program (Inner Engineering)?', type: 'yesno', on: 0, req: 0 }
+];
+var TYPES = [['text', 'Short answer'], ['textarea', 'Long answer'], ['number', 'Number'], ['select', 'Dropdown (choose one)'], ['yesno', 'Yes / No'], ['url', 'Link'], ['email', 'Email'], ['tel', 'Phone number']];
+var EVPHOTO = null, QN = 0;
+var EVINIT = false;
+
+function mode(m) {
+  $('progArea').classList.toggle('hidden', m !== 'p'); $('evArea').classList.toggle('hidden', m !== 'e');
+  $('tabP').classList.toggle('on', m === 'p'); $('tabE').classList.toggle('on', m === 'e');
+  if (m === 'e') evLoad();
+}
+
+function evInit() {
+  if (EVINIT) return; EVINIT = true;
+  opt($('evTown'), CFG.towns, 'Home page only (no town page)');
+  var box = $('stdFields'); box.innerHTML = '';
+  STD.forEach(function (q) {
+    var r = document.createElement('div'); r.className = 'r';
+    r.innerHTML = '<label><input type="checkbox" data-on="' + q.k + '"' + (q.on ? ' checked' : '') + '> <span></span></label>' +
+                  '<span class="req"><input type="checkbox" data-req="' + q.k + '"' + (q.req ? ' checked' : '') + '> Required</span>';
+    r.querySelector('span').textContent = q.label;
+    box.appendChild(r);
+  });
+}
+
+function addQ() {
+  if (document.querySelectorAll('#customQs .cq').length >= 8) return msg('evMsg', 'Up to 8 of your own questions.');
+  QN++;
+  var d = document.createElement('div'); d.className = 'cq'; d.setAttribute('data-q', 'q' + QN);
+  var types = TYPES.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + '</option>'; }).join('');
+  d.innerHTML = '<label>Question</label><input class="ql" maxlength="160" placeholder="e.g. Content niche / primary focus area">' +
+    '<div class="two"><div><label>Answer type</label><select class="qt">' + types + '</select></div>' +
+    '<div><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:10px 0 0"><input type="checkbox" class="qr" style="width:auto"> Required</label></div></div>' +
+    '<div class="qo hidden"><label>Choices <small>one per line</small></label><textarea class="qopts" rows="4"></textarea></div>' +
+    '<button type="button" class="small">Remove</button>';
+  d.querySelector('.qt').onchange = function () { d.querySelector('.qo').classList.toggle('hidden', this.value !== 'select'); };
+  d.querySelector('button').onclick = function () { d.remove(); };
+  $('customQs').appendChild(d);
+}
+
+function evShowPreview() {
+  var f = $('evPhoto').files[0]; EVPHOTO = null; $('evPreview').style.display = 'none';
+  if (!f) return;
+  var img = new Image(), url = URL.createObjectURL(f);
+  img.onload = function () {
+    var max = 1600, k = Math.min(1, max / Math.max(img.width, img.height));
+    var c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    var data = c.toDataURL('image/jpeg', 0.85);
+    EVPHOTO = { type: 'image/jpeg', data: data.split(',')[1] };
+    $('evPreview').src = data; $('evPreview').style.display = 'block'; URL.revokeObjectURL(url);
+  };
+  img.onerror = function () { msg('evMsg', 'Could not open this image. Choose a JPG or PNG.'); };
+  img.src = url;
+}
+
+function evForm() {
+  var form = [];
+  STD.forEach(function (q) {
+    if (!document.querySelector('[data-on="' + q.k + '"]').checked) return;
+    var it = { k: q.k, label: q.label, type: q.type, req: document.querySelector('[data-req="' + q.k + '"]').checked };
+    if (q.opts) it.opts = q.opts;
+    form.push(it);
+  });
+  document.querySelectorAll('#customQs .cq').forEach(function (d) {
+    var label = d.querySelector('.ql').value.trim(); if (!label) return;
+    var it = { k: d.getAttribute('data-q'), label: label, type: d.querySelector('.qt').value, req: d.querySelector('.qr').checked };
+    if (it.type === 'select') it.opts = d.querySelector('.qopts').value.split(String.fromCharCode(10)).map(function (x) { return x.trim(); }).filter(String);
+    form.push(it);
+  });
+  return form;
+}
+
+function evSave() {
+  var f = { title: $('evTitle').value, summary: $('evSummary').value, description: $('evDesc').value, date: $('evDate').value,
+            start: $('evStart').value, end: $('evEnd').value, venue: $('evVenue').value, map: $('evMap').value, town: $('evTown').value,
+            closes: $('evCloses').value, capacity: $('evCap').value, email: $('evEmail').value, confirm: $('evConfirm').checked,
+            notes: $('evNotes').value, photo: EVPHOTO, form: evForm() };
+  if (!f.title.trim()) return msg('evMsg', 'Write the event title.');
+  if (!f.date || !f.start) return msg('evMsg', 'Choose the date and start time.');
+  if (!f.form.length) return msg('evMsg', 'Choose at least one question.');
+  $('evSaveBtn').disabled = true; msg('evMsg', 'Creating…', true);
+  google.script.run.withSuccessHandler(function (r) {
+    $('evSaveBtn').disabled = false;
+    msg('evMsg', 'Created. ' + (r.live ? 'The page will be live in 2–3 minutes: ' : 'The page will be live within an hour: ') + r.url + '  ·  Registrations tab: ' + r.tab, true);
+    ['evTitle', 'evSummary', 'evDesc', 'evDate', 'evStart', 'evEnd', 'evVenue', 'evMap', 'evCloses', 'evCap', 'evNotes', 'evPhoto'].forEach(function (id) { $(id).value = ''; });
+    EVPHOTO = null; $('evPreview').style.display = 'none'; $('customQs').innerHTML = '';
+    evLoad();
+  }).withFailureHandler(fail('evMsg', 'evSaveBtn')).apiEventSave(TOKEN, f);
+}
+
+function evLoad() {
+  google.script.run.withSuccessHandler(function (items) {
+    var l = $('evList'); l.innerHTML = '';
+    if (!items.length) { l.innerHTML = '<p class="hint">No special events yet.</p>'; return; }
+    var label = { open: 'Registration open', closed: 'Registration closed', full: 'Full', past: 'Finished', hidden: 'Hidden from website' };
+    items.forEach(function (x) {
+      var row = document.createElement('div'); row.className = 'item';
+      var d = document.createElement('div');
+      var b = document.createElement('b'); b.textContent = x.title; d.appendChild(b);
+      var s = document.createElement('small'); s.textContent = x.date + ' · ' + x.start + ' · ' + (label[x.state] || x.state) + ' · ' + x.count + (x.capacity ? ' / ' + x.capacity : '') + ' registered'; d.appendChild(s);
+      var t = document.createElement('small'); t.textContent = 'Sheet tab: ' + x.tab; d.appendChild(t);
+      if (x.state !== 'hidden') { var a = document.createElement('a'); a.href = 'https://ishatnwest.org/special-events/' + x.slug + '/'; a.target = '_blank'; a.textContent = 'View page'; d.appendChild(a); }
+      row.appendChild(d);
+      var acts = document.createElement('div'); acts.style.cssText = 'flex:none;display:flex;flex-direction:column;gap:6px';
+      var add = function (txt, st, ask) {
+        var bt = document.createElement('button'); bt.textContent = txt;
+        bt.onclick = function () {
+          if (ask && !window.confirm(ask)) return;
+          google.script.run.withSuccessHandler(evLoad).withFailureHandler(fail('evMsg')).apiEventStatus(TOKEN, x.id, st);
+        };
+        acts.appendChild(bt);
+      };
+      if (x.state !== 'past') {
+        if (x.status === 'Open') add('Close registration', 'Closed', 'Stop taking registrations for this event?');
+        if (x.status === 'Closed') add('Reopen', 'Open');
+      }
+      if (x.status !== 'Hidden') add('Hide', 'Hidden', 'Remove this event from the website? Registrations stay in the sheet.');
+      else add('Show again', 'Closed');
+      row.appendChild(acts);
+      l.appendChild(row);
+    });
+  }).withFailureHandler(function (e) {
+    if (/session/i.test(String(e && e.message))) logout(); else fail('evMsg')(e);
+  }).apiEventList(TOKEN);
 }
 
 function days() { return CFG.days[CFG.programs.indexOf($('program').value)] || 1; }

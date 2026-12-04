@@ -169,6 +169,8 @@ def _privacy(g):
 <p class="lead">இந்தப் படிவத்தில் நீங்கள் தரும் விவரங்கள் யோகா வகுப்பு பற்றி உங்களைத் தொடர்புகொள்வதற்கு மட்டுமே பயன்படுத்தப்படும்.</p>
 <h2>என்ன விவரங்களைப் பெறுகிறோம்?</h2>
 <p>படிவத்தில் நீங்கள் தரும் பெயர், கைபேசி எண், ஊர், விருப்பமான வகுப்பு, எங்களை எப்படி அறிந்தீர்கள் என்ற பதில், படிவம் அனுப்பிய பக்கம் மற்றும் நேரம்.</p>
+<h2>சிறப்பு நிகழ்ச்சிப் பதிவு</h2>
+<p>சிறப்பு நிகழ்ச்சிக்குப் (Special Events) பதிவு செய்யும்போது, அந்தப் படிவத்தில் கேட்கப்படும் விவரங்கள் (பெயர், கைபேசி எண், மின்னஞ்சல், ஊர், சமூக ஊடக லிங்க் போன்றவை) அந்த நிகழ்ச்சியை ஏற்பாடு செய்வதற்கு மட்டுமே பயன்படுத்தப்படும். அவை அதே தனிப்பட்ட Google Sheet-ல் சேமிக்கப்பட்டு, ஏற்பாட்டாளர்களுக்கு மின்னஞ்சலில் அனுப்பப்படும்; மின்னஞ்சல் முகவரி தந்தால் பதிவு உறுதிப்படுத்தும் மின்னஞ்சல் உங்களுக்கு வரும்.</p>
 <h2>எதற்காக?</h2>
 <p>உங்கள் பகுதி ஈஷா தன்னார்வலர் உங்களை அழைத்து, வகுப்பு தேதி, இடம், நேரம் பற்றிச் சொல்வதற்காக மட்டும். “எங்களை எப்படி அறிந்தீர்கள்” என்ற பதில், மக்கள் எங்களை எங்கே கண்டுபிடிக்கிறார்கள் என்று அறிய மட்டுமே.</p>
 <h2>யார் பார்க்க முடியும்?</h2>
@@ -179,6 +181,7 @@ def _privacy(g):
 <p>இந்தத் தளம் விளம்பர cookies எதையும் பயன்படுத்துவதில்லை. எத்தனை பேர் எந்தப் பக்கங்களைப் பார்க்கிறார்கள் என்று அறிய Google Analytics பயன்படுத்தப்படுகிறது – இது உங்கள் பெயரையோ எண்ணையோ சேகரிப்பதில்லை. 30 வினாடி அறிவிப்பு மீண்டும் மீண்டும் வராமல் இருக்க, உங்கள் உலாவியில் (browser) ஒரு சிறிய குறிப்பு மட்டும் சேமிக்கப்படும். வரைபடம் (Google Maps), வீடியோ (YouTube) போன்றவை அந்தந்த நிறுவனங்களின் சேவைகள்.</p>
 <div class="en" lang="en" style="margin-top:40px"><h2>Privacy – in short</h2>
 <p>The details you send through the form on this website – name, mobile number, town, the class you are interested in, how you found us, the page and the time – are used only so that an Isha volunteer in your area can call you about classes. They are stored in a private Google Sheet of Isha Yoga West, seen only by the volunteers who coordinate classes, never published on the website, and never sold or shared. To have your details removed at any time, call or WhatsApp {p}.</p>
+<p>Special event registrations: the details asked on an event's registration form (such as name, mobile, email, city and social media link) are used only to organise that event. They are kept in the same private sheet and emailed to the organisers; if you give an email address you receive a confirmation email.</p>
 <p>The site uses no advertising cookies. Google Analytics counts visits and pages viewed so we can see which towns people look for; it does not receive your name or number. A small note is kept in your browser so the 30-second pop-up does not keep returning. Maps and videos are provided by Google Maps and YouTube.</p></div>
 <p class="note" style="margin-top:24px">தகவல் புதுப்பிக்கப்பட்டது: {g.TODAY_S}</p>
 </div></section>"""

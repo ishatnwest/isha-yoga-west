@@ -33,7 +33,7 @@ def dates_ta(p):
     return f"{MONTHS[s.month-1]} {s.day} – {MONTHS[e.month-1]} {e.day}, {e.year}"
 
 
-import sheet_programs, quotes as quotes_mod
+import sheet_programs, quotes as quotes_mod, events as events_mod
 QUOTES = [q for q in quotes_mod.load() if q['d'] <= TODAY_S]   # newest first
 QPATH = 'sadhguru-quotes-tamil/'
 ALL_PROGRAMS = list(PROGRAMS) + sheet_programs.load(CENTRES, PROGRAM_TYPES)   # data.py + Google Sheet
@@ -80,6 +80,14 @@ def fetch_images():
 ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
 
 NAV = [("", "முகப்பு"), ("isha-yoga-centres/", "மையங்கள்"), ("isha-yoga-7-day-program/", "7 நாள் வகுப்பு"), ("sadhguru-quotes-tamil/", "சத்குரு<span class=\"nl\"> வாசகம்</span>")]   # .nl = hidden on phones
+if events_mod.OPEN:                                     # menu link only while a special event takes registrations
+    NAV.append((events_mod.PATH, '<span lang="en">Special Events</span>'))
+
+
+def ev_banners(slug=None):
+    """Highlighted special-event strip: on the home page (slug=None) every open event, on a town page the events for that town."""
+    evs = [e for e in events_mod.OPEN if slug is None or events_mod.centre_slug(e.get("town"), CENTRES) == slug]
+    return "".join(events_mod.banner(e) for e in evs)
 
 
 def centre_options(sel=None):
@@ -113,11 +121,11 @@ def inquiry(sel=None, title="சந்தேகமா? கேளுங்கள�
 </aside>"""
 
 
-def head(title, desc, path, schemas=(), noindex=False, og_img="images/isha-yoga-west-og.jpg", preload=None):
+def head(title, desc, path, schemas=(), noindex=False, og_img="images/isha-yoga-west-og.jpg", preload=None, lang="ta"):
     canon = f"{DOM}/{path}"
     if not noindex:
         schemas = list(schemas) + [{"@context": "https://schema.org", "@type": "WebPage", "@id": canon + "#webpage", "url": canon, "name": title,
-                                    "description": desc, "inLanguage": "ta", "dateModified": TODAY_S,
+                                    "description": desc, "inLanguage": lang, "dateModified": TODAY_S,
                                     "isPartOf": {"@type": "WebSite", "@id": DOM + "/#website", "name": "Isha Yoga West", "url": DOM + "/"},
                                     "publisher": {"@id": DOM + "/#org"}}]
         if path == "":
@@ -128,7 +136,7 @@ def head(title, desc, path, schemas=(), noindex=False, og_img="images/isha-yoga-
         gt = f'<script async src="https://www.googletagmanager.com/gtag/js?id={SITE["gtag"]}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","{SITE["gtag"]}");</script>'
     pre = f'<link rel="preload" as="image" href="/{preload}" fetchpriority="high">' if preload else ""
     return f"""<!doctype html>
-<html lang="ta">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -136,9 +144,9 @@ def head(title, desc, path, schemas=(), noindex=False, og_img="images/isha-yoga-
 <meta name="description" content="{E(desc)}">
 {'<meta name="robots" content="noindex,follow">' if noindex else f'<link rel="canonical" href="{canon}">'}
 <meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
-<meta property="og:url" content="{canon}"><meta property="og:image" content="{DOM}/{og_img}"><meta property="og:image:alt" content="ஆதியோகி – Isha Yoga West"><meta property="og:locale" content="ta_IN"><meta property="og:site_name" content="Isha Yoga West">
+<meta property="og:url" content="{canon}"><meta property="og:image" content="{DOM}/{og_img}"><meta property="og:image:alt" content="{"Isha Yoga West" if lang == "en" else "ஆதியோகி – Isha Yoga West"}"><meta property="og:locale" content="{"en_IN" if lang == "en" else "ta_IN"}"><meta property="og:site_name" content="Isha Yoga West">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{DOM}/{og_img}">
-{"" if noindex else f'<link rel="alternate" hreflang="ta" href="{canon}"><link rel="alternate" hreflang="x-default" href="{canon}">'}
+{"" if noindex else f'<link rel="alternate" hreflang="{lang}" href="{canon}"><link rel="alternate" hreflang="x-default" href="{canon}">'}
 <meta name="theme-color" content="#26402F">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%2326402F'/%3E%3Ctext x='50' y='67' font-size='52' text-anchor='middle' fill='%23F6EFE2' font-family='serif'%3E%E0%AE%88%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -171,7 +179,7 @@ def footer(c=None):
 <div><p class="fh">Isha Yoga West · ஈஷா யோகா மேற்கு மண்டலம்</p>
 <p>ஈரோடு, திருப்பூர், கரூர், நாமக்கல், சேலம் மாவட்டங்களில் ஈஷா தன்னார்வலர்களால் நடத்தப்படும் ஈஷா யோகா வகுப்புகள். சத்குரு வடிவமைத்த ஈஷா அறக்கட்டளை வகுப்புகள்.</p>
 <p>அழைக்க: <a href="tel:+91{p}">{fmt_phone(p)}</a> · <a href="https://wa.me/{w}">WhatsApp</a></p>
-<p><a href="/{FREE_PATH}">இலவச யோகா வகுப்புகள் (சூர்ய சக்தி)</a> · <a href="/surya-kriya/">சூர்ய க்ரியா</a> · <a href="/isha-kriya-meditation-tamil/">ஈஷா க்ரியா தியானம்</a> · <a href="/sadhguru-quotes-tamil/">இன்றைய சத்குரு வாசகம்</a> · <a href="/privacy/">தனியுரிமை</a></p>
+<p><a href="/{FREE_PATH}">இலவச யோகா வகுப்புகள் (சூர்ய சக்தி)</a> · <a href="/surya-kriya/">சூர்ய க்ரியா</a> · <a href="/isha-kriya-meditation-tamil/">ஈஷா க்ரியா தியானம்</a> · <a href="/sadhguru-quotes-tamil/">இன்றைய சத்குரு வாசகம்</a> · <a href="/privacy/">தனியுரிமை</a> · <a href="/special-events/" lang="en">Special Events</a></p>
 <p>ஈஷா அறக்கட்டளை: <a href="https://isha.sadhguru.org/in/ta">isha.sadhguru.org</a></p></div>
 <div style="grid-column:span 2"><p class="fh">மையங்கள்</p><ul>{links}</ul></div>
 </div></footer>
@@ -453,7 +461,7 @@ def build_centre(c):
 
     en_block = (f"Isha Yoga Center {en}: the permanent Isha Yoga centre for {en} and nearby areas"
                 if perm else f"Isha Yoga classes in {en}: the 7-day Isha Yoga program (Inner Engineering) is held from time to time in a local hall")
-    body = f"""
+    body = ev_banners(c["slug"]) + f"""
 <div class="phead"><img src="/images/adiyogi-hero-960.webp" alt="ஆதியோகி – ஈஷா யோகா {short_ta}" width="960" height="540" fetchpriority="high"><div class="wrap"><div class="hero-text">
 <div class="crumbs"><a href="/">முகப்பு</a> › <a href="/isha-yoga-centres/">மையங்கள்</a> › {n}</div>
 {badge}
@@ -516,7 +524,7 @@ def build_home():
                    "url": DOM + "/", "inLanguage": "ta",
                    "potentialAction": {"@type": "SearchAction", "target": DOM + "/search/?q={search_term_string}", "query-input": "required name=search_term_string"}}
     perm_n = sum(1 for c in CENTRES if c["kind"] == "permanent")
-    body = f"""
+    body = ev_banners() + f"""
 <div class="hero">
 <picture><source media="(max-width:700px)" srcset="/images/adiyogi-hero-960.webp"><img src="/images/adiyogi-hero-1920.webp" alt="ஆதியோகி, காலை வானின் கீழ்" width="1920" height="1080" fetchpriority="high"></picture>
 <div class="wrap"><div class="hero-text">
@@ -749,7 +757,7 @@ def llms_txt():
          f"- {sum(1 for c in CENTRES if c['kind'] == 'permanent')} towns have a permanent Isha Yoga centre; in the other towns the 7-day program is held from time to time in a local hall.",
          f"- General contact: +91 {fmt_phone(SITE['phone'])}. Official Isha Foundation website: https://isha.sadhguru.org", "",
          "## Pages", f"- [Home]({DOM}/): search by town, upcoming programs", f"- [All centres]({DOM}/isha-yoga-centres/)",
-         f"- [7-day Isha Yoga program / Inner Engineering]({DOM}/isha-yoga-7-day-program/)", f"- [Free yoga classes (Surya Shakti) in all {len(CENTRES)} towns]({DOM}/{FREE_PATH})", f"- [Daily Sadhguru quote in Tamil]({DOM}/{QPATH})", f"- [Isha Kriya – free guided meditation, in Tamil]({DOM}/isha-kriya-meditation-tamil/)", f"- [Surya Kriya – what it is, benefits, how it differs from the free Surya Shakti class]({DOM}/surya-kriya/)", "", "## Permanent centres"]
+         f"- [7-day Isha Yoga program / Inner Engineering]({DOM}/isha-yoga-7-day-program/)", f"- [Free yoga classes (Surya Shakti) in all {len(CENTRES)} towns]({DOM}/{FREE_PATH})", f"- [Daily Sadhguru quote in Tamil]({DOM}/{QPATH})", f"- [Isha Kriya – free guided meditation, in Tamil]({DOM}/isha-kriya-meditation-tamil/)", f"- [Surya Kriya – what it is, benefits, how it differs from the free Surya Shakti class]({DOM}/surya-kriya/)", f"- [Special events (English)]({DOM}/{events_mod.PATH})", "", "## Permanent centres"]
     for c in CENTRES:
         if c["kind"] == "permanent":
             L.append(f"- [Isha Yoga Center {c['en']} ({c['ta']})]({DOM}/{url(c)}): " + (c.get("address_en") or "address to be added") + f"; phone +91 {fmt_phone(phone(c))}")
@@ -763,6 +771,8 @@ def llms_txt():
         for p in LIVE:
             c = BY[p["centre"]]
             L.append(f"- {p.get('name') or PROGRAM_TYPES[p['type']]['en']}, {c['en']}: {p['start']}" + ("" if one_day(p) else f" to {p['end']}") + (f", {p['venue_en']}" if p.get("venue_en") else "") + (f", registration: {p['register']}" if p.get("register") else ""))
+    if events_mod.UPCOMING:
+        L += ["", "## Upcoming special events"] + [f"- [{e['title']}]({DOM}/{events_mod.url(e)}): {events_mod.when(e)}, {e.get('venue', '')}" for e in events_mod.UPCOMING]
     return "\n".join(L) + "\n"
 
 
@@ -785,7 +795,7 @@ def build_assets():
     rb = "".join(f"User-agent: {b}\nAllow: /\nDisallow: /search/\n\n" for b in bots)
     write("robots.txt", rb + f"User-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: {DOM}/sitemap.xml\n")
     write("llms.txt", llms_txt())
-    paths = ["", "isha-yoga-centres/", "isha-yoga-7-day-program/", FREE_PATH, "isha-kriya-meditation-tamil/", "surya-kriya/", "privacy/"] + ([QPATH] if QUOTES else []) + [url(c) for c in CENTRES]
+    paths = ["", "isha-yoga-centres/", "isha-yoga-7-day-program/", FREE_PATH, "isha-kriya-meditation-tamil/", "surya-kriya/", "privacy/"] + ([QPATH] if QUOTES else []) + [url(c) for c in CENTRES] + events_mod.paths()
     sm = "".join(f"<url><loc>{DOM}/{p}</loc><lastmod>{TODAY_S}</lastmod></url>" for p in paths)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     write("CNAME", DOM.split("//")[1] + "\n")
@@ -801,6 +811,7 @@ if __name__ == "__main__":
     build_quotes()
     build_free()
     import extra_pages; extra_pages.build_extra(sys.modules[__name__])
+    events_mod.build(sys.modules[__name__])
     build_search()
     build_404()
     for c in CENTRES:

@@ -29,7 +29,7 @@ var PROGRAMS = __PROGS__;          // labels shown in the sheet and the app
 var PROGRAM_DAYS = __PDAYS__;      // default length in days, same order as PROGRAMS
 var PROGRAM_HEADERS = __PHEAD__;
 var INQUIRY_HEADERS = __IHEAD__;
-var VOLUNTEER_HEADERS = ['Name', 'Username', 'Password', 'Active', 'Town (optional)', 'Last login'];
+var VOLUNTEER_HEADERS = ['Name', 'Username', 'Password', 'Active', 'Town (optional)', 'Last login', 'Role'];
 var SATHSANG_VENUES = __SVEN__;    // town label -> [{v: venue, m: map link, c: contact}] from the Sathsang sheet
 var SEED = __SEED__;               // programs added when the Programs tab is first created
 var TZ = 'Asia/Kolkata';
@@ -127,7 +127,9 @@ function photoFolder_() {
 }
 
 /* ---------- volunteer app ---------- */
-function doGet() {
+function doGet(e) {
+  var api = e && e.parameter && e.parameter.api;
+  if (api) return json_(publicApi_(api, e.parameter));
   var cfg = JSON.stringify({ towns: TOWNS, programs: PROGRAMS, days: PROGRAM_DAYS, sathsang: SATHSANG_VENUES }).replace(/</g, '\\u003c');
   return HtmlService.createHtmlOutput(APP_HTML.replace('__CONFIG__', function () { return cfg; }))
     .setTitle('Isha Yoga West – நிகழ்ச்சி சேர்க்க')
@@ -143,9 +145,10 @@ function apiLogin(username, password) {
     if (String(rows[i][1]).trim().toLowerCase() === String(username).trim().toLowerCase() &&
         String(rows[i][2]) === String(password) && String(rows[i][3]).toLowerCase() !== 'no') {
       var token = Utilities.getUuid();
-      cache.put('tok_' + token, JSON.stringify({ name: rows[i][0], user: rows[i][1], town: rows[i][4] || '' }), 21600);
+      var admin = String(rows[i][1]).trim().toLowerCase() === 'admin' || String(rows[i][6] || '').trim().toLowerCase() === 'admin';
+      cache.put('tok_' + token, JSON.stringify({ name: rows[i][0], user: rows[i][1], town: rows[i][4] || '', admin: admin }), 21600);
       v.getRange(i + 1, 6).setValue(new Date());
-      return { token: token, name: rows[i][0], town: rows[i][4] || '' };
+      return { token: token, name: rows[i][0], town: rows[i][4] || '', admin: admin };
     }
   }
   cache.put(key, String(Number(cache.get(key) || 0) + 1), 600);
@@ -242,6 +245,8 @@ function doPost(e) {
     var q = sheet_(ss, 'Inquiries');
     if (q.getLastRow() === 0) q.appendRow(INQUIRY_HEADERS);
     var p = (e && e.parameter) || {};
+    if (p.kind === 'event') return json_(eventRegister_(p));
+    if (p.kind === 'interest') return json_(futureInterest_(p));
     var phone = String(p.phone || '').replace(/\D/g, '').slice(-10);
     if (!p.name || phone.length !== 10) return ContentService.createTextOutput('ignored');
     var safe = function (s, n) { return String(s || '').replace(/^[=+\-@]/, "'$&").slice(0, n); };
@@ -307,6 +312,247 @@ function publishIfChanged() {
   if (triggerBuild_()) dp.deleteProperty('DIRTY');
 }
 
+/* ---------- special events (admins create them in the app; the website lists them at /special-events/) ---------- */
+var EVENT_HEADERS = ['ID', 'Slug', 'Title', 'Summary', 'Description', 'Date', 'Start time', 'End time', 'Venue', 'Map link', 'Town', 'Image',
+                     'Registration closes', 'Capacity', 'Contact email', 'Confirmation email', 'Form', 'Status', 'Added by', 'Added on', 'Registrations tab', 'Notes for registrants'];
+var EVENT_EMAIL = 'tnwestregion@gmail.com';       // every registration is emailed here unless the event names another address
+var SITE_PHONE = '__PHONE__', SITE_URL = '__DOMAIN__';
+var FIELD_TYPES = ['text', 'tel', 'email', 'url', 'number', 'select', 'yesno', 'textarea'];
+
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function eventsSheet_() {
+  var ss = ss_(), sh = sheet_(ss, 'Events');
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(EVENT_HEADERS);
+    sh.getRange(1, 1, 1, EVENT_HEADERS.length).setFontWeight('bold').setBackground('#26402F').setFontColor('#FFFFFF');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 18).setNote('Open = registration open · Closed = registration closed, still shown · Hidden = removed from the website');
+  }
+  var v = ss.getSheetByName('Volunteers');
+  if (v && !v.getRange(1, 7).getValue()) v.getRange(1, 7).setValue('Role').setFontWeight('bold').setBackground('#26402F').setFontColor('#FFFFFF')
+    .setNote('Write Admin here to let this volunteer create special events. The "admin" login is always an admin.');
+  return sh;
+}
+
+function fmtTime_(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, 'HH:mm') : String(v || '').trim(); }
+
+function eventRows_() {
+  var sh = eventsSheet_(), rows = sh.getDataRange().getValues(), out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i];
+    if (!String(r[0]).trim()) continue;
+    var form = [];
+    try { form = JSON.parse(r[16] || '[]'); } catch (e) {}
+    out.push({ row: i + 1, id: String(r[0]), slug: String(r[1]), title: String(r[2]), summary: String(r[3]), description: String(r[4]),
+               date: fmtDate_(r[5]), start: fmtTime_(r[6]), end: fmtTime_(r[7]), venue: String(r[8]), map: String(r[9]), town: String(r[10]),
+               image: String(r[11]), closes: fmtDate_(r[12]), capacity: Number(r[13]) || 0, email: String(r[14] || ''),
+               confirm: String(r[15]).toLowerCase() !== 'no', form: form, status: String(r[17] || 'Open'), by: String(r[18]),
+               tab: String(r[20]), notes: String(r[21] || '') });
+  }
+  return out;
+}
+
+function regCount_(ev) {
+  var t = ss_().getSheetByName(ev.tab);
+  return t ? Math.max(0, t.getLastRow() - 1) : 0;
+}
+
+function eventState_(ev, count) {
+  var today = fmtDate_(new Date());
+  if (ev.status === 'Hidden') return 'hidden';
+  if (ev.date < today) return 'past';
+  if (ev.status === 'Closed' || (ev.closes && ev.closes < today)) return 'closed';
+  if (ev.capacity && count >= ev.capacity) return 'full';
+  return 'open';
+}
+
+function publicApi_(api, q) {
+  if (api === 'events') {
+    return { events: eventRows_().filter(function (ev) { return ev.status !== 'Hidden'; }).map(function (ev) {
+      var n = regCount_(ev);
+      return { id: ev.id, slug: ev.slug, title: ev.title, summary: ev.summary, description: ev.description, date: ev.date, start: ev.start,
+               end: ev.end, venue: ev.venue, map: ev.map, town: ev.town, image: ev.image, closes: ev.closes, form: ev.form,
+               notes: ev.notes, state: eventState_(ev, n) };
+    }) };
+  }
+  if (api === 'status') {
+    var ev = eventRows_().filter(function (x) { return x.id === String(q.id); })[0];
+    if (!ev) return { open: false, state: 'missing' };
+    var st = eventState_(ev, regCount_(ev));
+    return { open: st === 'open', state: st };
+  }
+  if (api === 'img') {                    // only images that belong to a listed event
+    var id = String(q.id || '');
+    var ok = eventRows_().some(function (x) { return x.status !== 'Hidden' && x.image === 'drive:' + id; });
+    if (!ok) return { error: 'not found' };
+    var b = DriveApp.getFileById(id).getBlob();
+    return { type: b.getContentType(), data: Utilities.base64Encode(b.getBytes()) };
+  }
+  return { error: 'unknown' };
+}
+
+/* admins only */
+function admin_(token) {
+  var me = who_(token);
+  if (!me.admin) throw new Error('Only admins can manage special events.');
+  return me;
+}
+
+function apiEventList(token) {
+  admin_(token);
+  return eventRows_().map(function (ev) {
+    var n = regCount_(ev);
+    return { id: ev.id, slug: ev.slug, title: ev.title, date: ev.date, start: ev.start, status: ev.status, state: eventState_(ev, n), count: n,
+             capacity: ev.capacity, tab: ev.tab };
+  }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+}
+
+function apiEventStatus(token, id, status) {
+  admin_(token);
+  if (['Open', 'Closed', 'Hidden'].indexOf(status) < 0) throw new Error('Unknown status');
+  var ev = eventRows_().filter(function (x) { return x.id === String(id); })[0];
+  if (!ev) throw new Error('Event not found');
+  eventsSheet_().getRange(ev.row, 18).setValue(status);
+  triggerBuild_();
+  return true;
+}
+
+function apiEventSave(token, f) {
+  var me = admin_(token);
+  return saveEvent_(f, me.name + ' (' + me.user + ')');
+}
+
+function saveEvent_(f, by) {
+  var clean = function (s, n) { return String(s || '').replace(/^[=+\-@]/, "'$&").slice(0, n || 300).trim(); };
+  var line = function (s, n) { return clean(String(s || '').replace(/[\r\n]+/g, ' '), n); };
+  var link = function (s) { s = line(s, 500); return /^https?:\/\//.test(s) ? s : ''; };
+  var title = line(f.title, 120);
+  if (!title) throw new Error('Event title is needed.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date || '')) throw new Error('Choose the event date.');
+  if (!/^\d{2}:\d{2}$/.test(f.start || '')) throw new Error('Choose the start time.');
+  if (f.end && !/^\d{2}:\d{2}$/.test(f.end)) throw new Error('End time is not valid.');
+  if (f.closes && !/^\d{4}-\d{2}-\d{2}$/.test(f.closes)) throw new Error('Registration close date is not valid.');
+  var email = line(f.email, 120);
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Contact email is not valid.');
+  var form = [], keys = {};
+  (f.form || []).slice(0, 20).forEach(function (q) {
+    var k = String(q.k || '').replace(/[^a-z0-9_]/g, '').slice(0, 20), label = line(q.label, 160);
+    if (!k || !label || keys[k] || FIELD_TYPES.indexOf(q.type) < 0) return;
+    keys[k] = 1;
+    var item = { k: k, label: label, type: q.type, req: !!q.req };
+    if (q.type === 'select') {
+      item.opts = (q.opts || []).map(function (o) { return line(o, 60); }).filter(String).slice(0, 25);
+      if (!item.opts.length) throw new Error('Add the choices for "' + label + '".');
+    }
+    form.push(item);
+  });
+  if (!form.length) throw new Error('Choose at least one question for the registration form.');
+  var sh = eventsSheet_(), all = eventRows_();
+  var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'event';
+  var base = slug, n = 2;
+  while (all.some(function (x) { return x.slug === slug; })) slug = base + '-' + (n++);
+  var img = '';
+  if (f.imagePath && /^\/images\/events\/[\w.\-]+$/.test(f.imagePath)) img = f.imagePath;
+  if (f.photo && f.photo.data) {
+    var blob = Utilities.newBlob(Utilities.base64Decode(f.photo.data), f.photo.type || 'image/jpeg', slug + '.jpg');
+    if (blob.getBytes().length > 4 * 1024 * 1024) throw new Error('Image is too big (max 4 MB).');
+    var file = photoFolder_().createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    img = 'drive:' + file.getId();
+  }
+  var ss = ss_(), tab = ('Reg – ' + title.replace(/[\[\]\*\?\/\\:]/g, ' ')).slice(0, 90), t = tab, m = 2;
+  while (ss.getSheetByName(t)) t = tab.slice(0, 86) + ' ' + (m++);
+  var reg = ss.insertSheet(t);
+  var head = ['Time'].concat(form.map(function (q) { return q.label; })).concat(['Status', 'Notes']);
+  reg.appendRow(head);
+  reg.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#CF4520').setFontColor('#FFFFFF');
+  reg.setFrozenRows(1);
+  reg.getRange(2, head.length - 1, 1000, 1).setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInList(['New', 'Confirmed', 'Called', 'Attended', 'Cancelled'], true).build());
+  var id = Utilities.getUuid().slice(0, 8);
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    sh.appendRow([id, slug, title, line(f.summary, 300), clean(f.description, 5000), f.date, "'" + f.start, f.end ? "'" + f.end : '',
+                  line(f.venue, 300), link(f.map), line(f.town, 80), img, f.closes || '', Number(f.capacity) > 0 ? Math.floor(Number(f.capacity)) : '',
+                  email, f.confirm === false ? 'No' : 'Yes', JSON.stringify(form), 'Open', by, new Date(), t, clean(f.notes, 600)]);
+  } finally { lock.releaseLock(); }
+  var live = triggerBuild_();
+  return { id: id, slug: slug, tab: t, live: live, url: SITE_URL + '/special-events/' + slug + '/' };
+}
+
+/* website registration form -> the event's own tab + email */
+function eventRegister_(p) {
+  if (p.website) return { ok: true };                      // hidden anti-spam field was filled: a bot
+  var ev = eventRows_().filter(function (x) { return x.id === String(p.event); })[0];
+  if (!ev) return { ok: false, state: 'missing' };
+  var sh = ss_().getSheetByName(ev.tab);
+  var count = sh ? sh.getLastRow() - 1 : 0, st = eventState_(ev, count);
+  if (st !== 'open') return { ok: false, state: st };
+  var safe = function (s, n) { return String(s || '').replace(/[\r\n]+/g, ' ').replace(/^[=+\-@]/, "'$&").slice(0, n || 300).trim(); };
+  var vals = [], lines = [], phone = '', mail = '', name = [], bad = [];
+  ev.form.forEach(function (q) {
+    var v = safe(p['f_' + q.k], q.type === 'textarea' ? 1500 : 300);
+    if (q.type === 'tel' && v) { v = v.replace(/\D/g, '').slice(-10); if (v.length !== 10) bad.push(q.label); else phone = v; }
+    if (q.type === 'email' && v) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) bad.push(q.label); else if (!mail) mail = v; }
+    if (q.type === 'number' && v && !/^\d{1,4}$/.test(v)) bad.push(q.label);
+    if (q.type === 'select' && v && (q.opts || []).indexOf(v) < 0 && v !== 'Other') bad.push(q.label);
+    if (q.req && !v) bad.push(q.label);
+    if (/^(first_name|last_name|name)$/.test(q.k) && v) name.push(v);
+    vals.push(q.type === 'tel' && v ? "'" + v : v);
+    lines.push(q.label + ': ' + (v || '–'));
+  });
+  if (bad.length) return { ok: false, state: 'invalid', fields: bad };
+  if (!sh) return { ok: false, state: 'missing' };
+  if (phone) {
+    var ti = -1;
+    ev.form.forEach(function (q, i) { if (q.type === 'tel' && ti < 0) ti = i; });
+    var col = sh.getRange(2, ti + 2, Math.max(1, sh.getLastRow() - 1), 1).getValues();
+    for (var i = 0; i < col.length; i++) if (String(col[i][0]).replace(/\D/g, '').slice(-10) === phone) return { ok: true, dup: true };
+  }
+  sh.appendRow([new Date()].concat(vals).concat(['New', '']));
+  var who = name.join(' ') || phone || 'someone';
+  try {
+    MailApp.sendEmail(ev.email || EVENT_EMAIL, 'Registration – ' + ev.title + ' – ' + who,
+      'New registration for ' + ev.title + ' (' + (count + 1) + (ev.capacity ? ' of ' + ev.capacity : '') + ')\n\n' + lines.join('\n') +
+      '\n\nAll registrations: ' + ss_().getUrl() + '#gid=' + sh.getSheetId());
+  } catch (e) {}
+  if (ev.confirm && mail) {
+    try {
+      var when = Utilities.formatDate(new Date(ev.date + 'T00:00:00'), TZ, 'EEEE, d MMMM yyyy') + ', ' + ampm_(ev.start) + (ev.end ? ' – ' + ampm_(ev.end) : '');
+      MailApp.sendEmail(mail, 'Registration received – ' + ev.title,
+        'Namaskaram ' + (name[0] || '') + ',\n\nThank you for registering for ' + ev.title + '.\n\nWhen: ' + when + '\nWhere: ' + ev.venue +
+        (ev.map ? '\nMap: ' + ev.map : '') + (ev.notes ? '\n\n' + ev.notes : '') +
+        '\n\nEvent page: ' + SITE_URL + '/special-events/' + ev.slug + '/\nQuestions: call or WhatsApp ' + SITE_PHONE.replace(/(\d{5})(\d{5})/, '$1 $2') +
+        '\n\nIsha Yoga West\n(Isha Foundation volunteers, Tamil Nadu West region)',
+        { name: 'Isha Yoga West', replyTo: ev.email || EVENT_EMAIL });
+    } catch (e) {}
+  }
+  return { ok: true };
+}
+
+function ampm_(t) {
+  var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m) return t || '';
+  var h = Number(m[1]), ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return h + ':' + m[2] + ' ' + ap;
+}
+
+/* "Tell me about future special events" form on /special-events/ */
+function futureInterest_(p) {
+  if (p.website) return { ok: true };
+  var phone = String(p.phone || '').replace(/\D/g, '').slice(-10);
+  if (!p.name || phone.length !== 10) return { ok: false, state: 'invalid' };
+  var safe = function (s, n) { return String(s || '').replace(/[\r\n]+/g, ' ').replace(/^[=+\-@]/, "'$&").slice(0, n).trim(); };
+  var sh = sheet_(ss_(), 'Future events interest');
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(['Time', 'Name', 'Phone', 'Email', 'City', 'Status']);
+    sh.getRange(1, 1, 1, 6).setFontWeight('bold').setBackground('#CF4520').setFontColor('#FFFFFF');
+  }
+  sh.appendRow([new Date(), safe(p.name, 80), "'" + phone, safe(p.email, 120), safe(p.city, 80), 'New']);
+  try { MailApp.sendEmail(EVENT_EMAIL, 'Isha Yoga West – interest in future special events: ' + safe(p.name, 80), safe(p.name, 80) + ' – ' + phone + ' – ' + safe(p.email, 120) + ' – ' + safe(p.city, 80) + '\n' + ss_().getUrl()); } catch (e) {}
+  return { ok: true };
+}
+
 /* ---------- the volunteer app page ---------- */
 var APP_HTML = `__APPHTML__`;
 """
@@ -317,12 +563,13 @@ if os.path.exists(os.path.join(HERE, "programs.csv")):
     import csv
     SEED = [r for r in list(csv.reader(open(os.path.join(HERE, "programs.csv"), encoding="utf-8")))[1:] if any(r)]
 APP = open(os.path.join(HERE, "volunteer-app.html"), encoding="utf-8").read()
-assert "`" not in APP and "${" not in APP, "volunteer-app.html must not contain backticks or ${"
+assert "`" not in APP and "${" not in APP and "\\" not in APP, "volunteer-app.html must not contain backticks, ${ or backslashes (it sits inside a JS template string)"
 gs = (GS.replace("__TOWNS__", json.dumps(TOWNS, ensure_ascii=False)).replace("__PROGS__", json.dumps(PROGS, ensure_ascii=False))
         .replace("__PDAYS__", json.dumps([t.get("days", 1) for t in PROGRAM_TYPES.values()]))
         .replace("__PHEAD__", json.dumps(HEADERS)).replace("__IHEAD__", json.dumps(INQ))
         .replace("__SVEN__", json.dumps(SVEN, ensure_ascii=False)).replace("__SEED__", json.dumps(SEED, ensure_ascii=False))
-        .replace("__APPHTML__", APP).replace("__SHEETID__", SITE.get("sheet_id", "")))
+        .replace("__APPHTML__", APP).replace("__SHEETID__", SITE.get("sheet_id", ""))
+        .replace("__PHONE__", SITE["phone"]).replace("__DOMAIN__", SITE["domain"].rstrip("/")))
 with open(os.path.join(HERE, "apps-script.gs"), "w", encoding="utf-8") as f:
     f.write(gs)
 

@@ -30,7 +30,20 @@ button.link{background:none;border:0;color:#fff;text-decoration:underline;font:i
 .item div{flex:1;min-width:0}.item b{display:block}.item small{color:var(--muted);display:block;overflow-wrap:anywhere}
 .item button{flex:none;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
 .hint{color:var(--muted);font-size:14px;margin:4px 0 0}
-#preview{max-width:160px;border-radius:12px;margin-top:8px;display:none}
+#preview,#evPreview{max-width:160px;border-radius:12px;margin-top:8px;display:none}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tabs button{flex:1;background:#fff;border:1px solid var(--line);border-radius:99px;padding:11px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.fb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.fb .r{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.fb .r:last-child{border-bottom:0}
+.fb .r label{margin:0;font-weight:400;flex:1;display:flex;gap:8px;align-items:center}
+.fb input[type=checkbox]{width:auto}
+.fb .req{flex:none;font-size:13px;color:var(--muted);display:flex;gap:4px;align-items:center}
+.cq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;background:#FCFAF5}
+.cq .two{margin-top:6px}
+button.small{background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;margin-top:10px}
+.sub2{font-size:15px;font-weight:700;margin:22px 0 2px;color:var(--green)}
 .hidden{display:none}
 </style>
 </head>
@@ -48,6 +61,8 @@ button.link{background:none;border:0;color:#fff;text-decoration:underline;font:i
 </section>
 
 <section id="app" class="hidden">
+<div class="tabs hidden" id="tabs"><button id="tabP" class="on" onclick="mode('p')">நிகழ்ச்சி · Program</button><button id="tabE" onclick="mode('e')">Special event</button></div>
+<div id="progArea">
 <div class="card">
 <h1>புதிய நிகழ்ச்சி</h1>
 <p class="hint">Fill this and press Save. The website updates by itself. Finished programs disappear automatically.</p>
@@ -76,6 +91,53 @@ button.link{background:none;border:0;color:#fff;text-decoration:underline;font:i
 <div class="card">
 <h2>வரவிருக்கும் நிகழ்ச்சிகள் <small style="font-weight:400;color:var(--muted)">Upcoming</small></h2>
 <div id="list"><p class="hint">Loading…</p></div>
+</div>
+</div>
+
+<div id="evArea" class="hidden">
+<div class="card">
+<h1>New special event</h1>
+<p class="hint">Special events get their own page on the website (in English), a highlighted banner on the home page while registration is open, and their own registration form. Registrations go to a new tab in the sheet and are emailed to the contact email.</p>
+<p class="sub2">Event details</p>
+<label for="evTitle">Title</label><input id="evTitle" maxlength="120" placeholder="Content Creators Connect – Salem Linga Bhairavi Temple">
+<label for="evSummary">Short summary <small>1–2 lines, shown on cards and in Google</small></label><textarea id="evSummary" rows="2" maxlength="300"></textarea>
+<label for="evDesc">Full description <small>leave a blank line between paragraphs</small></label><textarea id="evDesc" rows="7" maxlength="5000"></textarea>
+<div class="two">
+<div><label for="evDate">Date</label><input id="evDate" type="date"></div>
+<div><label for="evTown">Town page <small>also shown there</small></label><select id="evTown"></select></div>
+</div>
+<div class="two">
+<div><label for="evStart">Starts</label><input id="evStart" type="time"></div>
+<div><label for="evEnd">Ends</label><input id="evEnd" type="time"></div>
+</div>
+<label for="evVenue">Venue</label><input id="evVenue" maxlength="300">
+<label for="evMap">Google Maps link <small>(optional)</small></label><input id="evMap" inputmode="url" placeholder="https://maps.app.goo.gl/...">
+<label for="evPhoto">Image / poster <small>(optional, JPG or PNG)</small></label><input id="evPhoto" type="file" accept="image/*" onchange="evShowPreview()">
+<img id="evPreview" alt="">
+<label for="evNotes">Note for registrants <small>(optional, e.g. "Lunch will be provided. Please carry an ID.")</small></label><textarea id="evNotes" rows="2" maxlength="600"></textarea>
+
+<p class="sub2">Registration</p>
+<div class="two">
+<div><label for="evCloses">Registration closes on <small>(optional)</small></label><input id="evCloses" type="date"></div>
+<div><label for="evCap">Maximum registrations <small>(optional)</small></label><input id="evCap" type="number" min="0" inputmode="numeric"></div>
+</div>
+<label for="evEmail">Send registrations to</label><input id="evEmail" type="email" value="tnwestregion@gmail.com">
+<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="evConfirm" type="checkbox" checked style="width:auto"> Email a confirmation to each person who registers (needs the Email question)</label>
+
+<p class="sub2">Registration form</p>
+<p class="hint">Tick the questions to ask. "Required" means the form cannot be sent without it.</p>
+<div class="fb" id="stdFields"></div>
+<div id="customQs"></div>
+<button type="button" class="small" onclick="addQ()">+ Add your own question</button>
+
+<button class="main" id="evSaveBtn" onclick="evSave()">Create event</button>
+<div class="msg" id="evMsg"></div>
+</div>
+
+<div class="card">
+<h2>Special events</h2>
+<div id="evList"><p class="hint">Loading…</p></div>
+</div>
 </div>
 </section>
 </main>
@@ -120,6 +182,145 @@ function start() {
     tc.appendChild(b);
   });
   typeChanged(); load();
+  if (ME.admin) { $('tabs').classList.remove('hidden'); evInit(); }
+}
+
+/* ---------- special events (admins) ---------- */
+var STD = [
+  { k: 'first_name', label: 'First name', type: 'text', on: 1, req: 1 },
+  { k: 'last_name', label: 'Last name', type: 'text', on: 1, req: 1 },
+  { k: 'phone', label: 'Contact number', type: 'tel', on: 1, req: 1 },
+  { k: 'email', label: 'Email ID', type: 'email', on: 1, req: 1 },
+  { k: 'city', label: 'Location (City / District)', type: 'text', on: 1, req: 1 },
+  { k: 'social', label: 'Social media handle link (Instagram / YouTube / Other)', type: 'url', on: 0, req: 0 },
+  { k: 'guests', label: 'Number of guests accompanying you', type: 'number', on: 0, req: 0 },
+  { k: 'org', label: 'Organisation / college', type: 'text', on: 0, req: 0 },
+  { k: 'age', label: 'Age group', type: 'select', opts: ['Under 18', '18–25', '26–35', '36–50', 'Above 50'], on: 0, req: 0 },
+  { k: 'ie_done', label: 'Have you done the 7-day Isha Yoga program (Inner Engineering)?', type: 'yesno', on: 0, req: 0 }
+];
+var TYPES = [['text', 'Short answer'], ['textarea', 'Long answer'], ['number', 'Number'], ['select', 'Dropdown (choose one)'], ['yesno', 'Yes / No'], ['url', 'Link'], ['email', 'Email'], ['tel', 'Phone number']];
+var EVPHOTO = null, QN = 0;
+var EVINIT = false;
+
+function mode(m) {
+  $('progArea').classList.toggle('hidden', m !== 'p'); $('evArea').classList.toggle('hidden', m !== 'e');
+  $('tabP').classList.toggle('on', m === 'p'); $('tabE').classList.toggle('on', m === 'e');
+  if (m === 'e') evLoad();
+}
+
+function evInit() {
+  if (EVINIT) return; EVINIT = true;
+  opt($('evTown'), CFG.towns, 'Home page only (no town page)');
+  var box = $('stdFields'); box.innerHTML = '';
+  STD.forEach(function (q) {
+    var r = document.createElement('div'); r.className = 'r';
+    r.innerHTML = '<label><input type="checkbox" data-on="' + q.k + '"' + (q.on ? ' checked' : '') + '> <span></span></label>' +
+                  '<span class="req"><input type="checkbox" data-req="' + q.k + '"' + (q.req ? ' checked' : '') + '> Required</span>';
+    r.querySelector('span').textContent = q.label;
+    box.appendChild(r);
+  });
+}
+
+function addQ() {
+  if (document.querySelectorAll('#customQs .cq').length >= 8) return msg('evMsg', 'Up to 8 of your own questions.');
+  QN++;
+  var d = document.createElement('div'); d.className = 'cq'; d.setAttribute('data-q', 'q' + QN);
+  var types = TYPES.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + '</option>'; }).join('');
+  d.innerHTML = '<label>Question</label><input class="ql" maxlength="160" placeholder="e.g. Content niche / primary focus area">' +
+    '<div class="two"><div><label>Answer type</label><select class="qt">' + types + '</select></div>' +
+    '<div><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:10px 0 0"><input type="checkbox" class="qr" style="width:auto"> Required</label></div></div>' +
+    '<div class="qo hidden"><label>Choices <small>one per line</small></label><textarea class="qopts" rows="4"></textarea></div>' +
+    '<button type="button" class="small">Remove</button>';
+  d.querySelector('.qt').onchange = function () { d.querySelector('.qo').classList.toggle('hidden', this.value !== 'select'); };
+  d.querySelector('button').onclick = function () { d.remove(); };
+  $('customQs').appendChild(d);
+}
+
+function evShowPreview() {
+  var f = $('evPhoto').files[0]; EVPHOTO = null; $('evPreview').style.display = 'none';
+  if (!f) return;
+  var img = new Image(), url = URL.createObjectURL(f);
+  img.onload = function () {
+    var max = 1600, k = Math.min(1, max / Math.max(img.width, img.height));
+    var c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    var data = c.toDataURL('image/jpeg', 0.85);
+    EVPHOTO = { type: 'image/jpeg', data: data.split(',')[1] };
+    $('evPreview').src = data; $('evPreview').style.display = 'block'; URL.revokeObjectURL(url);
+  };
+  img.onerror = function () { msg('evMsg', 'Could not open this image. Choose a JPG or PNG.'); };
+  img.src = url;
+}
+
+function evForm() {
+  var form = [];
+  STD.forEach(function (q) {
+    if (!document.querySelector('[data-on="' + q.k + '"]').checked) return;
+    var it = { k: q.k, label: q.label, type: q.type, req: document.querySelector('[data-req="' + q.k + '"]').checked };
+    if (q.opts) it.opts = q.opts;
+    form.push(it);
+  });
+  document.querySelectorAll('#customQs .cq').forEach(function (d) {
+    var label = d.querySelector('.ql').value.trim(); if (!label) return;
+    var it = { k: d.getAttribute('data-q'), label: label, type: d.querySelector('.qt').value, req: d.querySelector('.qr').checked };
+    if (it.type === 'select') it.opts = d.querySelector('.qopts').value.split(String.fromCharCode(10)).map(function (x) { return x.trim(); }).filter(String);
+    form.push(it);
+  });
+  return form;
+}
+
+function evSave() {
+  var f = { title: $('evTitle').value, summary: $('evSummary').value, description: $('evDesc').value, date: $('evDate').value,
+            start: $('evStart').value, end: $('evEnd').value, venue: $('evVenue').value, map: $('evMap').value, town: $('evTown').value,
+            closes: $('evCloses').value, capacity: $('evCap').value, email: $('evEmail').value, confirm: $('evConfirm').checked,
+            notes: $('evNotes').value, photo: EVPHOTO, form: evForm() };
+  if (!f.title.trim()) return msg('evMsg', 'Write the event title.');
+  if (!f.date || !f.start) return msg('evMsg', 'Choose the date and start time.');
+  if (!f.form.length) return msg('evMsg', 'Choose at least one question.');
+  $('evSaveBtn').disabled = true; msg('evMsg', 'Creating…', true);
+  google.script.run.withSuccessHandler(function (r) {
+    $('evSaveBtn').disabled = false;
+    msg('evMsg', 'Created. ' + (r.live ? 'The page will be live in 2–3 minutes: ' : 'The page will be live within an hour: ') + r.url + '  ·  Registrations tab: ' + r.tab, true);
+    ['evTitle', 'evSummary', 'evDesc', 'evDate', 'evStart', 'evEnd', 'evVenue', 'evMap', 'evCloses', 'evCap', 'evNotes', 'evPhoto'].forEach(function (id) { $(id).value = ''; });
+    EVPHOTO = null; $('evPreview').style.display = 'none'; $('customQs').innerHTML = '';
+    evLoad();
+  }).withFailureHandler(fail('evMsg', 'evSaveBtn')).apiEventSave(TOKEN, f);
+}
+
+function evLoad() {
+  google.script.run.withSuccessHandler(function (items) {
+    var l = $('evList'); l.innerHTML = '';
+    if (!items.length) { l.innerHTML = '<p class="hint">No special events yet.</p>'; return; }
+    var label = { open: 'Registration open', closed: 'Registration closed', full: 'Full', past: 'Finished', hidden: 'Hidden from website' };
+    items.forEach(function (x) {
+      var row = document.createElement('div'); row.className = 'item';
+      var d = document.createElement('div');
+      var b = document.createElement('b'); b.textContent = x.title; d.appendChild(b);
+      var s = document.createElement('small'); s.textContent = x.date + ' · ' + x.start + ' · ' + (label[x.state] || x.state) + ' · ' + x.count + (x.capacity ? ' / ' + x.capacity : '') + ' registered'; d.appendChild(s);
+      var t = document.createElement('small'); t.textContent = 'Sheet tab: ' + x.tab; d.appendChild(t);
+      if (x.state !== 'hidden') { var a = document.createElement('a'); a.href = 'https://ishatnwest.org/special-events/' + x.slug + '/'; a.target = '_blank'; a.textContent = 'View page'; d.appendChild(a); }
+      row.appendChild(d);
+      var acts = document.createElement('div'); acts.style.cssText = 'flex:none;display:flex;flex-direction:column;gap:6px';
+      var add = function (txt, st, ask) {
+        var bt = document.createElement('button'); bt.textContent = txt;
+        bt.onclick = function () {
+          if (ask && !window.confirm(ask)) return;
+          google.script.run.withSuccessHandler(evLoad).withFailureHandler(fail('evMsg')).apiEventStatus(TOKEN, x.id, st);
+        };
+        acts.appendChild(bt);
+      };
+      if (x.state !== 'past') {
+        if (x.status === 'Open') add('Close registration', 'Closed', 'Stop taking registrations for this event?');
+        if (x.status === 'Closed') add('Reopen', 'Open');
+      }
+      if (x.status !== 'Hidden') add('Hide', 'Hidden', 'Remove this event from the website? Registrations stay in the sheet.');
+      else add('Show again', 'Closed');
+      row.appendChild(acts);
+      l.appendChild(row);
+    });
+  }).withFailureHandler(function (e) {
+    if (/session/i.test(String(e && e.message))) logout(); else fail('evMsg')(e);
+  }).apiEventList(TOKEN);
 }
 
 function days() { return CFG.days[CFG.programs.indexOf($('program').value)] || 1; }

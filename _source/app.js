@@ -61,6 +61,80 @@
     }, 30000);
   }
 
+  /* 2c. special events: live "is registration still open?" check, registration form, future-events form */
+  function post(params) {
+    var body = new URLSearchParams(params);
+    return fetch(D.endpoint, { method: 'POST', body: body }).then(function (r) { return r.json(); })
+      .catch(function () {                       // reply unreadable (network / browser): send once more without reading it
+        return fetch(D.endpoint, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(params) }).then(function () { return { ok: true, blind: true }; });
+      });
+  }
+  function shut(box, state) {
+    var f = box.querySelector('form'); if (f) f.hidden = true;
+    var s = box.querySelector('.evshut'); if (!s) return;
+    s.hidden = false;
+    var t = s.querySelector('.evshut-t');
+    if (t) t.textContent = state === 'full' ? 'Registration is full for this event.' : 'Registration for this event is closed.';
+  }
+  function checkForm(f) {
+    var bad = [];
+    f.querySelectorAll('input,select,textarea').forEach(function (el) {
+      if (el.name === 'website' || !el.name) return;
+      var v = (el.value || '').trim(), lab = el.closest('label');
+      var lt = lab && lab.querySelector('.lt'); var name = lt ? lt.textContent.replace(/\*|\(optional\)/g, '').trim() : el.name;
+      if (el.required && !v) bad.push(name);
+      else if (v && el.type === 'tel' && v.replace(/\D/g, '').slice(-10).length !== 10) bad.push(name + ' (10 digits)');
+      else if (v && el.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) bad.push(name);
+    });
+    return bad;
+  }
+  function err(f, text) { var e = f.querySelector('.everr'); if (e) { e.textContent = text; e.hidden = !text; } }
+  document.querySelectorAll('form.evf').forEach(function (f) {
+    var box = f.closest('.evbox'), id = f.getAttribute('data-event');
+    if (D.endpoint && !f.hidden) {
+      fetch(D.endpoint + '?api=status&id=' + encodeURIComponent(id)).then(function (r) { return r.json(); })
+        .then(function (s) { if (s && s.open === false && s.state !== 'missing') shut(box, s.state); }).catch(function () {});
+    }
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var bad = checkForm(f);
+      if (bad.length) return err(f, 'Please check: ' + bad.join(', '));
+      err(f, '');
+      var btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
+      var params = { kind: 'event', event: id, page: location.pathname };
+      new FormData(f).forEach(function (v, k) { params[k] = String(v).trim(); });
+      post(params).then(function (r) {
+        btn.disabled = false; btn.textContent = 'Register';
+        if (r && r.ok) {
+          if (r.dup) { var t = box.querySelector('.okt'); if (t) t.textContent = 'You are already registered with this mobile number. See you there!'; }
+          box.classList.add('sent');
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (window.gtag) gtag('event', 'generate_lead', { method: 'event_registration', event_id: id, event_title: f.getAttribute('data-title') });
+        } else if (r && (r.state === 'closed' || r.state === 'full' || r.state === 'past')) {
+          shut(box, r.state);
+        } else if (r && r.state === 'invalid') {
+          err(f, 'Please check: ' + (r.fields || []).join(', '));
+        } else {
+          err(f, 'Sorry, something went wrong. Please try again, or WhatsApp us.');
+        }
+      });
+    });
+  });
+  document.querySelectorAll('form.fif').forEach(function (f) {
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var bad = checkForm(f);
+      if (bad.length) return err(f, 'Please check: ' + bad.join(', '));
+      err(f, '');
+      var params = { kind: 'interest' };
+      new FormData(f).forEach(function (v, k) { params[k] = String(v).trim(); });
+      post(params).then(function (r) {
+        if (r && r.ok) { f.closest('.evbox').classList.add('sent'); if (window.gtag) gtag('event', 'generate_lead', { method: 'future_events' }); }
+        else err(f, 'Please check your name and 10-digit mobile number.');
+      });
+    });
+  });
+
   /* 3. lead tracking for call / WhatsApp clicks */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a'); if (!a || !window.gtag) return;
