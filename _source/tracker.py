@@ -10,6 +10,7 @@ ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 PAGES = {"home": "index.html", "program": "isha-yoga-7-day-program/index.html", "centres": "isha-yoga-centres/index.html", "free": "free-yoga-classes/index.html",
          "kriya": "isha-kriya-meditation-tamil/index.html", "surya": "surya-kriya/index.html"}
 PAGES.update({c["slug"]: f"isha-yoga-{c['slug']}/index.html" for c in CENTRES})
+EN_PAGES = {k: "en/" + v for k, v in PAGES.items() if k not in ("kriya", "surya")}   # English keywords are checked on the English page
 NAMES = {"home": "Home", "program": "7-day program page", "centres": "All centres page", "free": "Free yoga classes page", "article": "(article – not built)",
          "kriya": "Isha Kriya article", "surya": "Surya Kriya article"}
 NAMES.update({c["slug"]: f"{c['en']} centre page" for c in CENTRES})
@@ -18,7 +19,8 @@ _cache = {}
 
 def page_text(slug):
     if slug not in _cache:
-        raw = open(os.path.join(ROOT, PAGES[slug]), encoding="utf-8").read()
+        f = EN_PAGES[slug[3:]] if slug.startswith("en:") else PAGES[slug]
+        raw = open(os.path.join(ROOT, f), encoding="utf-8").read()
         head = " ".join(re.findall(r"<title>(.*?)</title>", raw, re.S) + re.findall(r"<h1[^>]*>(.*?)</h1>", raw, re.S))
         meta = " ".join(re.findall(r'<meta name="description" content="(.*?)"', raw))
         body = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S)
@@ -44,6 +46,12 @@ def has(text, t):
 
 
 def check(kw, slug):
+    en = not re.search(r"[஀-௿]", kw) and slug in EN_PAGES and os.path.exists(os.path.join(ROOT, EN_PAGES[slug]))
+    st, where = _check(kw, "en:" + slug if en else slug)
+    return st, ("English page – " if en else "Tamil page – ") + where
+
+
+def _check(kw, slug):
     head, body, meta = page_text(slug)
     toks = tokens(kw)
     if all(has(head, t) for t in toks):

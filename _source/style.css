@@ -267,3 +267,11 @@ ul.src{font-size:.9em}ul.src li{margin:4px 0}
 @media (max-width:520px){.evbar .pill{display:none}.evbox .two{grid-template-columns:1fr}}
 .evbox .lt{display:block}
 .evbox .two>label{min-width:0}.evbox input,.evbox select,.evbox textarea{width:100%;min-width:0}
+.langsw{flex:none;font-size:14.5px;font-weight:600;color:var(--green);text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:var(--pill);padding:8px 14px;white-space:nowrap}
+.langsw:hover{border-color:var(--green);color:var(--green)}
+.hsearch{min-width:170px}
+@media (max-width:1500px) and (min-width:981px){.nav{gap:16px;font-size:15px}.nav .nl{display:none}.top .wrap{gap:14px}.callbtn{padding:10px 14px}}
+@media (max-width:1180px) and (min-width:981px){.hsearch{display:none}}
+@media (max-width:1100px) and (min-width:981px){.nav{gap:11px;font-size:14px}.brand b{font-size:17px}.langsw{padding:7px 10px}.callbtn{font-size:14.5px}}
+@media (max-width:1100px) and (min-width:981px){.nav a[href="/sadhguru-quotes-tamil/"]{display:none}}
+.towns a{min-width:0}.towns a span{min-width:0;overflow-wrap:anywhere}.towns em{flex:none}

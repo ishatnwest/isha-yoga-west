@@ -2,6 +2,13 @@
 (function () {
   var D = __DATA__;
   var today = new Date().toISOString().slice(0, 10);
+  var EN = document.documentElement.lang === 'en';
+  var T = function (ta, en) { return EN ? en : ta; };
+
+  /* 0. language switch: remember the choice, so the next page opens in that language too */
+  document.querySelectorAll('a.langsw').forEach(function (a) {
+    a.addEventListener('click', function () { try { localStorage.setItem('iyw_lang', a.getAttribute('data-lang')); } catch (e) {} });
+  });
 
   /* 1. hide programs whose end date has passed */
   document.querySelectorAll('[data-end]').forEach(function (el) {
@@ -20,7 +27,7 @@
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var phone = (f.phone.value || '').replace(/\D/g, '').slice(-10);
-      if (phone.length !== 10) { f.phone.setCustomValidity('10 இலக்க கைபேசி எண்ணை உள்ளிடவும்'); f.phone.reportValidity(); f.phone.setCustomValidity(''); return; }
+      if (phone.length !== 10) { f.phone.setCustomValidity(T('10 இலக்க கைபேசி எண்ணை உள்ளிடவும்', 'Please enter a 10-digit mobile number')); f.phone.reportValidity(); f.phone.setCustomValidity(''); return; }
       var c = centreBy(f.centre.value) || { ta: f.centre.value, wa: D.wa };
       var fd = new FormData(f);
       fd.set('phone', phone);
@@ -29,7 +36,8 @@
       fd.set('time', new Date().toISOString());
       var box = f.closest('.inq');
       var done = function () {
-        var msg = 'நமஸ்காரம். என் பெயர் ' + f.name.value + '. ' + (c.ta || '') + ' ஈஷா யோகா வகுப்பு பற்றி அறிய விரும்புகிறேன். என் எண்: ' + phone;
+        var msg = EN ? 'Namaskaram. My name is ' + f.name.value + '. I would like to know about Isha Yoga classes in ' + (c.en || 'my area') + '. My number: ' + phone
+                     : 'நமஸ்காரம். என் பெயர் ' + f.name.value + '. ' + (c.ta || '') + ' ஈஷா யோகா வகுப்பு பற்றி அறிய விரும்புகிறேன். என் எண்: ' + phone;
         var a = box.querySelector('.ok a.wa');
         if (a) a.href = 'https://wa.me/' + (c.wa || D.wa) + '?text=' + encodeURIComponent(msg);
         box.classList.add('sent');
@@ -166,25 +174,30 @@
   var hits = D.centres.map(function (c) { return [score(c), c]; }).filter(function (x) { return x[0] > 0; })
     .sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[1]; });
   var progs = D.programs.filter(function (p) { return p.end >= today && hits.some(function (c) { return c.s === p.c; }); });
-  var html = '';
-  if (q) html += '<p>“<b>' + q.replace(/</g, '&lt;') + '</b>” – ' + hits.length + ' மையங்கள், ' + progs.length + ' வரவிருக்கும் வகுப்புகள்</p>';
+  var html = '', pre = D.base + (EN ? 'en/' : '');
+  var esc = function (x) { return String(x).replace(/</g, '&lt;'); };
+  if (q) html += '<p>“<b>' + esc(q) + '</b>” – ' + hits.length + T(' மையங்கள், ', ' centres, ') + progs.length + T(' வரவிருக்கும் வகுப்புகள்', ' upcoming programs') + '</p>';
   if (progs.length) {
-    html += '<h2>வரவிருக்கும் வகுப்புகள்</h2><div class="rows">';
+    html += '<h2>' + T('வரவிருக்கும் வகுப்புகள்', 'Upcoming programs') + '</h2><div class="rows">';
     progs.forEach(function (p) {
       var c = centreBy(p.c);
-      html += '<a class="row" href="' + D.base + c.u + '"><span><b>' + p.t + ' · ' + c.ta + '</b><small>' + p.dates + (p.b ? ' · ' + p.b : '') + '</small></span><span class="pill o">விவரம் &amp; பதிவு</span></a>';
+      var t = EN ? p.te : p.t, d = EN ? p.de : p.dates, b = EN ? p.be : p.b;
+      html += '<a class="row" href="' + pre + c.u + '"><span><b>' + t + ' · ' + (EN ? c.en : c.ta) + '</b><small>' + d + (b ? ' · ' + b : '') + '</small></span><span class="pill o">' + T('விவரம் &amp; பதிவு', 'Details &amp; register') + '</span></a>';
     });
     html += '</div>';
   } else if (wantsProgram) {
-    html += '<div class="empty">இந்தப் பகுதியில் அடுத்த வகுப்பு தேதி இன்னும் அறிவிக்கப்படவில்லை. கீழே உள்ள மையத்தைத் தேர்ந்தெடுத்து உங்கள் பெயரைப் பதிவு செய்யுங்கள் – தேதி அறிவிக்கப்பட்டதும் அழைப்போம்.</div>';
+    html += '<div class="empty">' + T('இந்தப் பகுதியில் அடுத்த வகுப்பு தேதி இன்னும் அறிவிக்கப்படவில்லை. கீழே உள்ள மையத்தைத் தேர்ந்தெடுத்து உங்கள் பெயரைப் பதிவு செய்யுங்கள் – தேதி அறிவிக்கப்பட்டதும் அழைப்போம்.',
+      'The next program date for this area is not announced yet. Choose the centre below and register your name – we will call you when the date is announced.') + '</div>';
   }
-  html += '<h2 style="margin-top:28px">மையங்கள்</h2>';
+  html += '<h2 style="margin-top:28px">' + T('மையங்கள்', 'Centres') + '</h2>';
   if (!hits.length) {
-    html += '<div class="empty">“' + q.replace(/</g, '&lt;') + '” என்ற பெயரில் மையம் இல்லை. உங்கள் ஊருக்கு அருகிலுள்ள மையத்தை <a href="' + D.base + 'isha-yoga-centres/">மையங்கள் பட்டியலில்</a> பாருங்கள் அல்லது <a href="tel:+91' + D.phone + '">அழையுங்கள்</a>.</div>';
+    html += '<div class="empty">' + (EN ? 'No centre found for “' + esc(q) + '”. See the <a href="' + pre + 'isha-yoga-centres/">list of all centres</a> or <a href="tel:+91' + D.phone + '">call us</a>.'
+      : '“' + esc(q) + '” என்ற பெயரில் மையம் இல்லை. உங்கள் ஊருக்கு அருகிலுள்ள மையத்தை <a href="' + pre + 'isha-yoga-centres/">மையங்கள் பட்டியலில்</a> பாருங்கள் அல்லது <a href="tel:+91' + D.phone + '">அழையுங்கள்</a>.') + '</div>';
   } else {
     html += '<div class="rows">';
     hits.forEach(function (c) {
-      html += '<a class="row" href="' + D.base + c.u + '"><span><b>' + c.ta + ' <span style="font-weight:400;color:#5A6B5C">· ' + c.en + '</span></b><small>' + (c.k === 'permanent' ? 'நிரந்தர ஈஷா யோகா மையம்' : 'அவ்வப்போது 7 நாள் வகுப்பு – மண்டபத்தில்') + ' · ' + c.dta + '</small></span><span class="pill ghost">பார்க்க</span></a>';
+      var kind = c.k === 'permanent' ? T('நிரந்தர ஈஷா யோகா மையம்', 'Permanent Isha Yoga centre') : T('அவ்வப்போது 7 நாள் வகுப்பு – மண்டபத்தில்', '7-day program held in a local hall');
+      html += '<a class="row" href="' + pre + c.u + '"><span><b>' + (EN ? c.en : c.ta + ' <span style="font-weight:400;color:#5A6B5C">· ' + c.en + '</span>') + '</b><small>' + kind + ' · ' + (EN ? c.d + ' district' : c.dta) + '</small></span><span class="pill ghost">' + T('பார்க்க', 'View') + '</span></a>';
     });
     html += '</div>';
   }

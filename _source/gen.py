@@ -51,6 +51,31 @@ def ptitle(p, short=True):
 def one_day(p): return p["start"] == p["end"]
 
 
+# ---- English versions of program details (English pages, search) ----
+NAME_EN = {"மாதாந்திர சத்சங்கம் – ஷாம்பவி பயிற்சி செய்பவர்களுக்கு": "Monthly Sathsang – for Shambhavi practitioners"}
+BATCH_EN = [("காலை", "Morning"), ("மதியம்", "Late morning"), ("மாலை", "Evening"), ("இரவு", "Night")]
+def has_ta(s): return any("\u0b80" <= ch <= "\u0bff" for ch in (s or ""))
+def ptitle_en(p):
+    n = p.get("name") or ""
+    if n and not has_ta(n):
+        return n
+    return NAME_EN.get(n) or PROGRAM_TYPES[p["type"]]["en"]
+def dates_en(p):
+    s, e = datetime.date.fromisoformat(p["start"]), datetime.date.fromisoformat(p["end"])
+    if s == e:
+        return s.strftime("%a, %-d %b %Y")
+    if s.month == e.month:
+        return f"{s.day}–{e.day} {e.strftime('%b %Y')}"
+    return f"{s.strftime('%-d %b')} – {e.strftime('%-d %b %Y')}"
+def batches_en(p):
+    out = []
+    for b in p.get("batches_ta", []):
+        for ta, en in BATCH_EN:
+            b = b.replace(ta, en)
+        out.append(b)
+    return out
+
+
 def fetch_images():
     """Program photos uploaded by volunteers (Google Drive links) are copied into the site, resized, at build time."""
     import hashlib, urllib.request, io
@@ -121,8 +146,32 @@ def inquiry(sel=None, title="சந்தேகமா? கேளுங்கள�
 </aside>"""
 
 
+EN_PATHS = {"", "isha-yoga-centres/", "isha-yoga-7-day-program/", "free-yoga-classes/"} | {url(c) for c in CENTRES}   # pages that also exist in English under /en/
+
+
+def alt_path(path, lang):
+    """The same page in the other language, or None."""
+    if lang == "ta":
+        return "en/" + path if path in EN_PATHS else None
+    if path.startswith("en/") and path[3:] in EN_PATHS:
+        return path[3:]
+    return None
+
+
 def head(title, desc, path, schemas=(), noindex=False, og_img="images/isha-yoga-west-og.jpg", preload=None, lang="ta"):
     canon = f"{DOM}/{path}"
+    alt = alt_path(path, lang)
+    other = "en" if lang == "ta" else "ta"
+    if noindex:
+        hl = ""
+    elif alt is not None:
+        ta_u, en_u = (canon, f"{DOM}/{alt}") if lang == "ta" else (f"{DOM}/{alt}", canon)
+        hl = f'<link rel="alternate" hreflang="ta" href="{ta_u}"><link rel="alternate" hreflang="en" href="{en_u}"><link rel="alternate" hreflang="x-default" href="{ta_u}">'
+    else:
+        hl = f'<link rel="alternate" hreflang="{lang}" href="{canon}"><link rel="alternate" hreflang="x-default" href="{canon}">'
+    # a visitor who chose the other language with the switch is taken to the same page in that language
+    pref = (f'<script>try{{if(localStorage.getItem("iyw_lang")==="{other}")location.replace("/{alt}"+location.search+location.hash)}}catch(e){{}}</script>'
+            if alt is not None else "")
     if not noindex:
         schemas = list(schemas) + [{"@context": "https://schema.org", "@type": "WebPage", "@id": canon + "#webpage", "url": canon, "name": title,
                                     "description": desc, "inLanguage": lang, "dateModified": TODAY_S,
@@ -146,8 +195,9 @@ def head(title, desc, path, schemas=(), noindex=False, og_img="images/isha-yoga-
 <meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="{DOM}/{og_img}"><meta property="og:image:alt" content="{"Isha Yoga West" if lang == "en" else "ஆதியோகி – Isha Yoga West"}"><meta property="og:locale" content="{"en_IN" if lang == "en" else "ta_IN"}"><meta property="og:site_name" content="Isha Yoga West">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{DOM}/{og_img}">
-{"" if noindex else f'<link rel="alternate" hreflang="{lang}" href="{canon}"><link rel="alternate" hreflang="x-default" href="{canon}">'}
+{hl}{pref}
 <meta name="theme-color" content="#26402F">
+<meta name="iyw-alt" content="{"/" + alt if alt is not None else ("/en/" if lang == "ta" else "/")}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%2326402F'/%3E%3Ctext x='50' y='67' font-size='52' text-anchor='middle' fill='%23F6EFE2' font-family='serif'%3E%E0%AE%88%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@500;600&family=Hind+Madurai:wght@400;500;600&display=swap" rel="stylesheet">
@@ -166,6 +216,7 @@ def header(active, c=None):
 <a class="brand" href="/"><b>ISHA YOGA</b><small>— WEST —</small></a>
 <nav class="nav" aria-label="முதன்மை">{nav}</nav>
 <form class="hsearch" role="search" action="/search/"><label class="sr" for="hq">வகுப்பு அல்லது ஊர் தேட</label><input id="hq" name="q" type="search" placeholder="வகுப்பு அல்லது ஊர் (எ.கா. சேலம்)"><button type="submit">தேடு</button></form>
+<a class="langsw" href="__ALT__" data-lang="en" lang="en" hreflang="en">English</a>
 <a class="callbtn" href="tel:+91{p}">{ICON_PHONE}அழைக்க</a>
 </div></header>
 <main>"""
@@ -216,6 +267,9 @@ def popup(c=None):
 
 
 def write(path, content):
+    if path.endswith(".html") and "__ALT__" in content:
+        m = __import__("re").search(r'<meta name="iyw-alt" content="([^"]*)">', content)
+        content = content.replace("__ALT__", m.group(1) if m else "/")
     if path.endswith(".html") and BASE != "/":
         content = content.replace('="/', '="' + BASE)
     if path.endswith(".html") and PREVIEW:
@@ -757,7 +811,7 @@ def llms_txt():
          f"- {sum(1 for c in CENTRES if c['kind'] == 'permanent')} towns have a permanent Isha Yoga centre; in the other towns the 7-day program is held from time to time in a local hall.",
          f"- General contact: +91 {fmt_phone(SITE['phone'])}. Official Isha Foundation website: https://isha.sadhguru.org", "",
          "## Pages", f"- [Home]({DOM}/): search by town, upcoming programs", f"- [All centres]({DOM}/isha-yoga-centres/)",
-         f"- [7-day Isha Yoga program / Inner Engineering]({DOM}/isha-yoga-7-day-program/)", f"- [Free yoga classes (Surya Shakti) in all {len(CENTRES)} towns]({DOM}/{FREE_PATH})", f"- [Daily Sadhguru quote in Tamil]({DOM}/{QPATH})", f"- [Isha Kriya – free guided meditation, in Tamil]({DOM}/isha-kriya-meditation-tamil/)", f"- [Surya Kriya – what it is, benefits, how it differs from the free Surya Shakti class]({DOM}/surya-kriya/)", f"- [Special events (English)]({DOM}/{events_mod.PATH})", "", "## Permanent centres"]
+         f"- [7-day Isha Yoga program / Inner Engineering]({DOM}/isha-yoga-7-day-program/)", f"- [Free yoga classes (Surya Shakti) in all {len(CENTRES)} towns]({DOM}/{FREE_PATH})", f"- [Daily Sadhguru quote in Tamil]({DOM}/{QPATH})", f"- [Isha Kriya – free guided meditation, in Tamil]({DOM}/isha-kriya-meditation-tamil/)", f"- [Surya Kriya – what it is, benefits, how it differs from the free Surya Shakti class]({DOM}/surya-kriya/)", f"- [Special events (English)]({DOM}/{events_mod.PATH})", f"- [English version of this site]({DOM}/en/): home, centres, 7-day program, free classes and every town page are also available in English under /en/", "", "## Permanent centres"]
     for c in CENTRES:
         if c["kind"] == "permanent":
             L.append(f"- [Isha Yoga Center {c['en']} ({c['ta']})]({DOM}/{url(c)}): " + (c.get("address_en") or "address to be added") + f"; phone +91 {fmt_phone(phone(c))}")
@@ -782,7 +836,7 @@ def build_assets():
             "centres": [{"s": c["slug"], "u": url(c), "ta": c["ta"], "en": c["en"], "d": c["district"], "dta": DISTRICT_TA[c["district"]],
                          "k": c["kind"], "wa": wa(c), "al": c.get("aliases", []), "nr": c.get("near_ta", [])} for c in CENTRES],
             "programs": [{"c": p["centre"], "end": p["end"], "t": ptitle(p), "dates": dates_ta(p) if not one_day(p) else dates_ta(p).split(" – ")[0],
-                          "b": " / ".join(p.get("batches_ta", []))} for p in LIVE]}
+                          "b": " / ".join(p.get("batches_ta", [])), "te": ptitle_en(p), "de": dates_en(p), "be": " / ".join(batches_en(p))} for p in LIVE]}
     with open(os.path.join(SRC, "app.js"), encoding="utf-8") as f:
         js = f.read().replace("__DATA__", json.dumps(data, ensure_ascii=False))
     write("app.js", js)
@@ -795,7 +849,7 @@ def build_assets():
     rb = "".join(f"User-agent: {b}\nAllow: /\nDisallow: /search/\n\n" for b in bots)
     write("robots.txt", rb + f"User-agent: *\nAllow: /\nDisallow: /search/\n\nSitemap: {DOM}/sitemap.xml\n")
     write("llms.txt", llms_txt())
-    paths = ["", "isha-yoga-centres/", "isha-yoga-7-day-program/", FREE_PATH, "isha-kriya-meditation-tamil/", "surya-kriya/", "privacy/"] + ([QPATH] if QUOTES else []) + [url(c) for c in CENTRES] + events_mod.paths()
+    paths = ["", "isha-yoga-centres/", "isha-yoga-7-day-program/", FREE_PATH, "isha-kriya-meditation-tamil/", "surya-kriya/", "privacy/"] + ([QPATH] if QUOTES else []) + [url(c) for c in CENTRES] + events_mod.paths() + ["en/" + p for p in sorted(EN_PATHS)]
     sm = "".join(f"<url><loc>{DOM}/{p}</loc><lastmod>{TODAY_S}</lastmod></url>" for p in paths)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     write("CNAME", DOM.split("//")[1] + "\n")
@@ -812,6 +866,7 @@ if __name__ == "__main__":
     build_free()
     import extra_pages; extra_pages.build_extra(sys.modules[__name__])
     events_mod.build(sys.modules[__name__])
+    import en_pages; en_pages.build(sys.modules[__name__])
     build_search()
     build_404()
     for c in CENTRES:

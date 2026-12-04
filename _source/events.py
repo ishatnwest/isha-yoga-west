@@ -7,6 +7,7 @@ part as JSON at  <form_endpoint>?api=events . Registrations never leave the shee
   python3 _source/events.py      – fetch(): saves _source/events.json and copies event images to images/events/ (run by GitHub Actions)
   gen.py                          – build(): writes the pages, the home-page banner and the town-page banner
 """
+import en_pages as _en
 import base64, datetime, html, io, json, os, re, sys, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -242,7 +243,7 @@ def build_event(ev, g):
     path = url(ev)
     title = f"{ev['title']} – {datetime.date.fromisoformat(ev['date']).strftime('%-d %b %Y')} | Isha Yoga West"
     desc = (ev.get("summary") or ev["title"])[:155]
-    crumbs = g.crumbs_schema([("Home", ""), ("Special Events", PATH), (ev["title"], path)])
+    crumbs = g.crumbs_schema([("Home", "en/"), ("Special Events", PATH), (ev["title"], path)])
     og = ev["image"].lstrip("/") if ev.get("image") else "images/isha-yoga-west-og.jpg"
     past = ev["state"] == "past"
     mp = f' · <a href="{E(ev["map"])}" target="_blank" rel="noopener">Map</a>' if ev.get("map") else ""
@@ -254,7 +255,7 @@ def build_event(ev, g):
     body = f"""
 <section class="evhero" lang="en"><div class="wrap evhero-g">
 <div>
-<div class="crumbs"><a href="/">Home</a> › <a href="/{PATH}">Special Events</a> › {E(ev['title'])}</div>
+<div class="crumbs"><a href="/en/">Home</a> › <a href="/{PATH}">Special Events</a> › {E(ev['title'])}</div>
 <span class="badge">Special event</span> <span class="evtag {ev['state']}">{STATE_TXT[ev['state']]}</span>
 <h1>{E(ev['title'])}</h1>
 <p class="lead">{E(ev.get('summary', ''))}</p>
@@ -281,19 +282,19 @@ def build_event(ev, g):
 {side}
 </div></section>
 """
-    g.write(path + "index.html", g.head(title, desc, path, [event_schema(ev, g), crumbs], og_img=og, lang="en") + g.header(PATH) + body + g.footer())
+    g.write(path + "index.html", g.head(title, desc, path, [event_schema(ev, g), crumbs], og_img=og, lang="en") + _en.header(g, "SE", None, "/") + body + _en.footer(g))
 
 
 def build_hub(g):
     title = "Special Events – Isha Yoga West (Erode, Salem, Namakkal, Karur)"
     desc = "Special events by Isha Foundation volunteers in Erode, Salem, Namakkal, Karur and Tiruppur districts – dates, venues and free registration."
-    crumbs = g.crumbs_schema([("Home", ""), ("Special Events", PATH)])
+    crumbs = g.crumbs_schema([("Home", "en/"), ("Special Events", PATH)])
     if UPCOMING:
         up = '<div class="evcards">' + "".join(card(e) for e in UPCOMING) + "</div>"
     else:
         up = ('<div class="empty"><b>There are no special events open right now.</b><br>'
               'Leave your details below and we will tell you when the next one is announced. Regular Isha Yoga classes are listed on the '
-              '<a href="/">home page</a>.</div>')
+              '<a href="/en/">home page</a>.</div>')
     past = ""
     if PAST:
         past = '<h2 style="margin-top:48px">Past events</h2><ul class="evpastlist">' + "".join(
@@ -302,7 +303,7 @@ def build_hub(g):
     body = f"""
 <section class="s" lang="en"><div class="wrap grid12">
 <div>
-<div class="crumbs"><a href="/">Home</a> › Special Events</div>
+<div class="crumbs"><a href="/en/">Home</a> › Special Events</div>
 <h1>Special Events</h1>
 <p class="lead">Meet-ups, gatherings and one-day events organised by Isha Foundation volunteers in the Tamil Nadu West region – Erode, Salem, Namakkal, Karur and Tiruppur districts.</p>
 <h2>{'Upcoming' if UPCOMING else 'Upcoming events'}</h2>
@@ -312,7 +313,7 @@ def build_hub(g):
 {interest_form()}
 </div></section>
 """
-    g.write(PATH + "index.html", g.head(title, desc, PATH, schemas, lang="en") + g.header(PATH) + body + g.footer())
+    g.write(PATH + "index.html", g.head(title, desc, PATH, schemas, lang="en") + _en.header(g, "SE", None, "/") + body + _en.footer(g))
 
 
 def build(g):
