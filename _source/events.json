@@ -72,6 +72,12 @@
      "Education",
      "Other"
     ]
+   },
+   {
+    "k": "ie_done",
+    "label": "Have you completed Inner Engineering / the 7-day Isha Yoga program?",
+    "type": "yesno",
+    "req": true
    }
   ],
   "notes": "",
