@@ -286,8 +286,8 @@ def build_event(ev, g):
 
 
 def build_hub(g):
-    title = "Special Events – Isha Yoga West (Erode, Salem, Namakkal, Karur)"
-    desc = "Special events by Isha Foundation volunteers in Erode, Salem, Namakkal, Karur and Tiruppur districts – dates, venues and free registration."
+    title = "Special Events – Isha Yoga West, Tamil Nadu"
+    desc = "Special events by Isha Foundation volunteers, open to people from all over Tamil Nadu – dates, venues and free registration."
     crumbs = g.crumbs_schema([("Home", "en/"), ("Special Events", PATH)])
     if UPCOMING:
         up = '<div class="evcards">' + "".join(card(e) for e in UPCOMING) + "</div>"
@@ -305,7 +305,7 @@ def build_hub(g):
 <div>
 <div class="crumbs"><a href="/en/">Home</a> › Special Events</div>
 <h1>Special Events</h1>
-<p class="lead">Meet-ups, gatherings and one-day events organised by Isha Foundation volunteers in the Tamil Nadu West region – Erode, Salem, Namakkal, Karur and Tiruppur districts.</p>
+<p class="lead">Meet-ups, gatherings and one-day events organised by Isha Foundation volunteers, open to people from all over Tamil Nadu.</p>
 <h2>{'Upcoming' if UPCOMING else 'Upcoming events'}</h2>
 {up}
 {past}
