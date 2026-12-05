@@ -96,7 +96,8 @@ button.small{background:#fff;border:1px solid var(--line);border-radius:99px;pad
 
 <div id="evArea" class="hidden">
 <div class="card">
-<h1>New special event</h1>
+<h1 id="evHead">New special event</h1>
+<div id="evEditNote" class="hint hidden" style="background:#FFF6E8;border-radius:10px;padding:10px 12px"></div>
 <p class="hint">Special events get their own page on the website (in English), a highlighted banner on the home page while registration is open, and their own registration form. Registrations go to a new tab in the sheet and are emailed to the contact email.</p>
 <p class="sub2">Event details</p>
 <label for="evTitle">Title</label><input id="evTitle" maxlength="120" placeholder="Content Creators Connect – Salem Linga Bhairavi Temple">
@@ -114,6 +115,7 @@ button.small{background:#fff;border:1px solid var(--line);border-radius:99px;pad
 <label for="evMap">Google Maps link <small>(optional)</small></label><input id="evMap" inputmode="url" placeholder="https://maps.app.goo.gl/...">
 <label for="evPhoto">Image / poster <small>(optional, JPG or PNG)</small></label><input id="evPhoto" type="file" accept="image/*" onchange="evShowPreview()">
 <img id="evPreview" alt="">
+<label id="evKeepImg" class="hidden" style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="evRemoveImg" type="checkbox" style="width:auto"> Remove the current image</label>
 <label for="evNotes">Note for registrants <small>(optional, e.g. "Lunch will be provided. Please carry an ID.")</small></label><textarea id="evNotes" rows="2" maxlength="600"></textarea>
 
 <p class="sub2">Registration</p>
@@ -131,6 +133,7 @@ button.small{background:#fff;border:1px solid var(--line);border-radius:99px;pad
 <button type="button" class="small" onclick="addQ()">+ Add your own question</button>
 
 <button class="main" id="evSaveBtn" onclick="evSave()">Create event</button>
+<button type="button" class="small hidden" id="evCancelBtn" onclick="evReset()">Cancel editing</button>
 <div class="msg" id="evMsg"></div>
 </div>
 
@@ -200,7 +203,7 @@ var STD = [
 ];
 var TYPES = [['text', 'Short answer'], ['textarea', 'Long answer'], ['number', 'Number'], ['select', 'Dropdown (choose one)'], ['yesno', 'Yes / No'], ['url', 'Link'], ['email', 'Email'], ['tel', 'Phone number']];
 var EVPHOTO = null, QN = 0;
-var EVINIT = false;
+var EVINIT = false, EVEDIT = null;
 
 function mode(m) {
   $('progArea').classList.toggle('hidden', m !== 'p'); $('evArea').classList.toggle('hidden', m !== 'e');
@@ -221,10 +224,10 @@ function evInit() {
   });
 }
 
-function addQ() {
+function addQ(q) {
   if (document.querySelectorAll('#customQs .cq').length >= 8) return msg('evMsg', 'Up to 8 of your own questions.');
-  QN++;
-  var d = document.createElement('div'); d.className = 'cq'; d.setAttribute('data-q', 'q' + QN);
+  var key = q && q.k ? q.k : 'q' + (++QN);
+  var d = document.createElement('div'); d.className = 'cq'; d.setAttribute('data-q', key);
   var types = TYPES.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + '</option>'; }).join('');
   d.innerHTML = '<label>Question</label><input class="ql" maxlength="160" placeholder="e.g. Content niche / primary focus area">' +
     '<div class="two"><div><label>Answer type</label><select class="qt">' + types + '</select></div>' +
@@ -233,6 +236,10 @@ function addQ() {
     '<button type="button" class="small">Remove</button>';
   d.querySelector('.qt').onchange = function () { d.querySelector('.qo').classList.toggle('hidden', this.value !== 'select'); };
   d.querySelector('button').onclick = function () { d.remove(); };
+  if (q && q.k) {
+    d.querySelector('.ql').value = q.label || ''; d.querySelector('.qt').value = q.type || 'text'; d.querySelector('.qr').checked = !!q.req;
+    if (q.type === 'select') { d.querySelector('.qo').classList.remove('hidden'); d.querySelector('.qopts').value = (q.opts || []).join(String.fromCharCode(10)); }
+  }
   $('customQs').appendChild(d);
 }
 
@@ -274,17 +281,73 @@ function evSave() {
             start: $('evStart').value, end: $('evEnd').value, venue: $('evVenue').value, map: $('evMap').value, town: $('evTown').value,
             closes: $('evCloses').value, capacity: $('evCap').value, email: $('evEmail').value, confirm: $('evConfirm').checked,
             notes: $('evNotes').value, photo: EVPHOTO, form: evForm() };
+  if (EVEDIT) { f.id = EVEDIT; f.removeImage = $('evRemoveImg').checked; }
   if (!f.title.trim()) return msg('evMsg', 'Write the event title.');
   if (!f.date || !f.start) return msg('evMsg', 'Choose the date and start time.');
   if (!f.form.length) return msg('evMsg', 'Choose at least one question.');
-  $('evSaveBtn').disabled = true; msg('evMsg', 'Creating…', true);
+  $('evSaveBtn').disabled = true; msg('evMsg', EVEDIT ? 'Saving…' : 'Creating…', true);
   google.script.run.withSuccessHandler(function (r) {
     $('evSaveBtn').disabled = false;
-    msg('evMsg', 'Created. ' + (r.live ? 'The page will be live in 2–3 minutes: ' : 'The page will be live within an hour: ') + r.url + '  ·  Registrations tab: ' + r.tab, true);
-    ['evTitle', 'evSummary', 'evDesc', 'evDate', 'evStart', 'evEnd', 'evVenue', 'evMap', 'evCloses', 'evCap', 'evNotes', 'evPhoto'].forEach(function (id) { $(id).value = ''; });
-    EVPHOTO = null; $('evPreview').style.display = 'none'; $('customQs').innerHTML = '';
+    var done = (r.updated ? 'Saved. ' : 'Created. ') + (r.live ? 'The page will update in 2–3 minutes: ' : 'The page will update within an hour: ') + r.url + '  ·  Registrations tab: ' + r.tab;
+    evReset(); msg('evMsg', done, true);
     evLoad();
   }).withFailureHandler(fail('evMsg', 'evSaveBtn')).apiEventSave(TOKEN, f);
+}
+
+function evReset() {
+  EVEDIT = null;
+  ['evTitle', 'evSummary', 'evDesc', 'evDate', 'evStart', 'evEnd', 'evVenue', 'evMap', 'evCloses', 'evCap', 'evNotes', 'evPhoto'].forEach(function (id) { $(id).value = ''; });
+  $('evTown').value = ''; $('evEmail').value = 'tnwestregion@gmail.com'; $('evConfirm').checked = true;
+  EVPHOTO = null; $('evPreview').style.display = 'none'; $('customQs').innerHTML = '';
+  $('evRemoveImg').checked = false; $('evKeepImg').classList.add('hidden');
+  STD.forEach(function (q) {
+    document.querySelector('[data-on="' + q.k + '"]').checked = !!q.on;
+    document.querySelector('[data-req="' + q.k + '"]').checked = !!q.req;
+  });
+  $('evHead').textContent = 'New special event'; $('evSaveBtn').textContent = 'Create event';
+  $('evCancelBtn').classList.add('hidden'); $('evEditNote').classList.add('hidden'); msg('evMsg', '');
+}
+
+function evEdit(id) {
+  msg('evMsg', 'Loading…', true);
+  google.script.run.withSuccessHandler(function (ev) {
+    evReset(); EVEDIT = ev.id;
+    var set = { evTitle: ev.title, evSummary: ev.summary, evDesc: ev.description, evDate: ev.date, evStart: ev.start, evEnd: ev.end,
+                evVenue: ev.venue, evMap: ev.map, evCloses: ev.closes, evCap: ev.capacity, evNotes: ev.notes, evEmail: ev.email || 'tnwestregion@gmail.com' };
+    Object.keys(set).forEach(function (k) { $(k).value = set[k] || ''; });
+    $('evTown').value = ev.town || ''; $('evConfirm').checked = ev.confirm !== false;
+    var std = {};
+    STD.forEach(function (q) { std[q.k] = q; document.querySelector('[data-on="' + q.k + '"]').checked = false; });
+    ev.form.forEach(function (q) {
+      if (std[q.k]) {
+        document.querySelector('[data-on="' + q.k + '"]').checked = true;
+        document.querySelector('[data-req="' + q.k + '"]').checked = !!q.req;
+        return;
+      }
+      var n = parseInt(String(q.k).slice(1), 10) || 0; if (n > QN) QN = n;
+      addQ(q);
+    });
+    if (ev.image) $('evKeepImg').classList.remove('hidden');
+    $('evHead').textContent = 'Edit: ' + ev.title; $('evSaveBtn').textContent = 'Save changes';
+    $('evCancelBtn').classList.remove('hidden');
+    var note = $('evEditNote');
+    note.textContent = 'You are editing an existing event. Its web address and registrations tab stay the same.' +
+      (ev.count ? ' ' + ev.count + ' people have already registered: new questions are added as new columns, and removed questions keep their old column in the sheet.' : '') +
+      (ev.image ? ' The current image stays unless you choose a new one.' : '');
+    note.classList.remove('hidden');
+    msg('evMsg', '');
+    $('evHead').scrollIntoView({ behavior: 'smooth' });
+  }).withFailureHandler(fail('evMsg')).apiEventGet(TOKEN, id);
+}
+
+function evDelete(x) {
+  if (!window.confirm('Delete "' + x.title + '"?' + String.fromCharCode(10, 10) + 'It will be removed from the website. ' +
+      (x.count ? 'Its ' + x.count + ' registrations stay in the sheet, in a tab renamed "Deleted – …".' : 'Its registrations tab stays in the sheet, renamed "Deleted – …".') +
+      ' This cannot be undone from the app.')) return;
+  google.script.run.withSuccessHandler(function () {
+    if (EVEDIT === x.id) evReset();
+    msg('evMsg', 'Deleted. The website will update in 2–3 minutes.', true); evLoad();
+  }).withFailureHandler(fail('evMsg')).apiEventDelete(TOKEN, x.id);
 }
 
 function evLoad() {
@@ -315,6 +378,8 @@ function evLoad() {
       }
       if (x.status !== 'Hidden') add('Hide', 'Hidden', 'Remove this event from the website? Registrations stay in the sheet.');
       else add('Show again', 'Closed');
+      var eb = document.createElement('button'); eb.textContent = 'Edit'; eb.onclick = function () { evEdit(x.id); }; acts.insertBefore(eb, acts.firstChild);
+      var db = document.createElement('button'); db.textContent = 'Delete'; db.style.color = '#8A2A10'; db.onclick = function () { evDelete(x); }; acts.appendChild(db);
       row.appendChild(acts);
       l.appendChild(row);
     });

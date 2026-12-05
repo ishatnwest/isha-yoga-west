@@ -423,7 +423,7 @@ function apiEventSave(token, f) {
   return saveEvent_(f, me.name + ' (' + me.user + ')');
 }
 
-function saveEvent_(f, by) {
+function cleanEvent_(f) {
   var clean = function (s, n) { return String(s || '').replace(/^[=+\-@]/, "'$&").slice(0, n || 300).trim(); };
   var line = function (s, n) { return clean(String(s || '').replace(/[\r\n]+/g, ' '), n); };
   var link = function (s) { s = line(s, 500); return /^https?:\/\//.test(s) ? s : ''; };
@@ -448,19 +448,32 @@ function saveEvent_(f, by) {
     form.push(item);
   });
   if (!form.length) throw new Error('Choose at least one question for the registration form.');
-  var sh = eventsSheet_(), all = eventRows_();
-  var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'event';
-  var base = slug, n = 2;
-  while (all.some(function (x) { return x.slug === slug; })) slug = base + '-' + (n++);
-  var img = '';
-  if (f.imagePath && /^\/images\/events\/[\w.\-]+$/.test(f.imagePath)) img = f.imagePath;
+  return { title: title, summary: line(f.summary, 300), description: clean(f.description, 5000), date: f.date, start: f.start, end: f.end || '',
+           venue: line(f.venue, 300), map: link(f.map), town: line(f.town, 80), closes: f.closes || '',
+           capacity: Number(f.capacity) > 0 ? Math.floor(Number(f.capacity)) : '', email: email, confirm: f.confirm === false ? 'No' : 'Yes',
+           form: form, notes: clean(f.notes, 600) };
+}
+
+function eventImage_(f, slug) {
+  if (f.imagePath && /^\/images\/events\/[\w.\-]+$/.test(f.imagePath)) return f.imagePath;
   if (f.photo && f.photo.data) {
     var blob = Utilities.newBlob(Utilities.base64Decode(f.photo.data), f.photo.type || 'image/jpeg', slug + '.jpg');
     if (blob.getBytes().length > 4 * 1024 * 1024) throw new Error('Image is too big (max 4 MB).');
     var file = photoFolder_().createFile(blob);
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    img = 'drive:' + file.getId();
+    return 'drive:' + file.getId();
   }
+  return null;
+}
+
+function saveEvent_(f, by) {
+  if (f.id) return updateEvent_(f);
+  var e = cleanEvent_(f), title = e.title, form = e.form;
+  var sh = eventsSheet_(), all = eventRows_();
+  var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'event';
+  var base = slug, n = 2;
+  while (all.some(function (x) { return x.slug === slug; })) slug = base + '-' + (n++);
+  var img = eventImage_(f, slug) || '';
   var ss = ss_(), tab = ('Reg – ' + title.replace(/[\[\]\*\?\/\\:]/g, ' ')).slice(0, 90), t = tab, m = 2;
   while (ss.getSheetByName(t)) t = tab.slice(0, 86) + ' ' + (m++);
   var reg = ss.insertSheet(t);
@@ -473,12 +486,69 @@ function saveEvent_(f, by) {
   var id = Utilities.getUuid().slice(0, 8);
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    sh.appendRow([id, slug, title, line(f.summary, 300), clean(f.description, 5000), f.date, "'" + f.start, f.end ? "'" + f.end : '',
-                  line(f.venue, 300), link(f.map), line(f.town, 80), img, f.closes || '', Number(f.capacity) > 0 ? Math.floor(Number(f.capacity)) : '',
-                  email, f.confirm === false ? 'No' : 'Yes', JSON.stringify(form), 'Open', by, new Date(), t, clean(f.notes, 600)]);
+    sh.appendRow([id, slug, title, e.summary, e.description, e.date, "'" + e.start, e.end ? "'" + e.end : '',
+                  e.venue, e.map, e.town, img, e.closes, e.capacity, e.email, e.confirm, JSON.stringify(form), 'Open', by, new Date(), t, e.notes]);
   } finally { lock.releaseLock(); }
   var live = triggerBuild_();
   return { id: id, slug: slug, tab: t, live: live, url: SITE_URL + '/special-events/' + slug + '/' };
+}
+
+/* edit an event in place: the web address (slug) and the registrations tab stay the same */
+function updateEvent_(f) {
+  var ev = eventRows_().filter(function (x) { return x.id === String(f.id); })[0];
+  if (!ev) throw new Error('Event not found – it may have been deleted.');
+  var e = cleanEvent_(f), sh = eventsSheet_();
+  var img = eventImage_(f, ev.slug);
+  if (img === null) img = f.removeImage ? '' : ev.image;
+  var reg = ss_().getSheetByName(ev.tab);
+  if (reg) {                                                // keep the registrations tab's columns in step with the questions
+    var head = reg.getRange(1, 1, 1, reg.getLastColumn()).getValues()[0].map(String);
+    var old = {};
+    ev.form.forEach(function (q) { old[q.k] = q.label; });
+    e.form.forEach(function (q) {
+      var col = old[q.k] !== undefined ? head.indexOf(old[q.k]) : -1;
+      if (col >= 0) { if (head[col] !== q.label) { reg.getRange(1, col + 1).setValue(q.label); head[col] = q.label; } return; }
+      if (head.indexOf(q.label) >= 0) return;
+      var st = head.indexOf('Status'); st = st < 0 ? head.length : st;
+      reg.insertColumnBefore(st + 1);
+      reg.getRange(1, st + 1).setValue(q.label).setFontWeight('bold').setBackground('#CF4520').setFontColor('#FFFFFF');
+      head.splice(st, 0, q.label);
+    });
+  }
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    sh.getRange(ev.row, 3, 1, 15).setValues([[e.title, e.summary, e.description, e.date, "'" + e.start, e.end ? "'" + e.end : '', e.venue, e.map,
+                                               e.town, img, e.closes, e.capacity, e.email, e.confirm, JSON.stringify(e.form)]]);
+    sh.getRange(ev.row, 22).setValue(e.notes);
+  } finally { lock.releaseLock(); }
+  var live = triggerBuild_();
+  return { id: ev.id, slug: ev.slug, tab: ev.tab, live: live, updated: true, url: SITE_URL + '/special-events/' + ev.slug + '/' };
+}
+
+function apiEventGet(token, id) {
+  admin_(token);
+  var ev = eventRows_().filter(function (x) { return x.id === String(id); })[0];
+  if (!ev) throw new Error('Event not found');
+  return { id: ev.id, title: ev.title, summary: ev.summary, description: ev.description, date: ev.date, start: ev.start, end: ev.end,
+           venue: ev.venue, map: ev.map, town: ev.town, image: ev.image, closes: ev.closes, capacity: ev.capacity || '', email: ev.email,
+           confirm: ev.confirm, form: ev.form, notes: ev.notes, count: regCount_(ev) };
+}
+
+/* delete: the event leaves the website and the Events tab; its registrations tab is kept (renamed "Deleted – …") */
+function apiEventDelete(token, id) {
+  admin_(token);
+  var ev = eventRows_().filter(function (x) { return x.id === String(id); })[0];
+  if (!ev) throw new Error('Event not found');
+  var reg = ss_().getSheetByName(ev.tab);
+  if (reg) {
+    var name = ('Deleted – ' + ev.tab.replace(/^Reg – /, '')).slice(0, 95), t = name, m = 2;
+    while (ss_().getSheetByName(t)) t = name.slice(0, 90) + ' ' + (m++);
+    reg.setName(t);
+  }
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { eventsSheet_().deleteRow(ev.row); } finally { lock.releaseLock(); }
+  triggerBuild_();
+  return true;
 }
 
 /* website registration form -> the event's own tab + email */
@@ -504,13 +574,23 @@ function eventRegister_(p) {
   });
   if (bad.length) return { ok: false, state: 'invalid', fields: bad };
   if (!sh) return { ok: false, state: 'missing' };
+  var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
   if (phone) {
-    var ti = -1;
-    ev.form.forEach(function (q, i) { if (q.type === 'tel' && ti < 0) ti = i; });
-    var col = sh.getRange(2, ti + 2, Math.max(1, sh.getLastRow() - 1), 1).getValues();
-    for (var i = 0; i < col.length; i++) if (String(col[i][0]).replace(/\D/g, '').slice(-10) === phone) return { ok: true, dup: true };
+    var tq = ev.form.filter(function (q) { return q.type === 'tel'; })[0], tc = tq ? head.indexOf(tq.label) : -1;
+    if (tc >= 0 && sh.getLastRow() > 1) {
+      var col = sh.getRange(2, tc + 1, sh.getLastRow() - 1, 1).getValues();
+      for (var i = 0; i < col.length; i++) if (String(col[i][0]).replace(/\D/g, '').slice(-10) === phone) return { ok: true, dup: true };
+    }
   }
-  sh.appendRow([new Date()].concat(vals).concat(['New', '']));
+  var row = head.map(function () { return ''; });
+  row[0] = new Date();
+  ev.form.forEach(function (q, i) {
+    var c = head.indexOf(q.label);
+    if (c < 0) { c = head.length; head.push(q.label); sh.getRange(1, c + 1).setValue(q.label); row.push(''); }
+    row[c] = vals[i];
+  });
+  var sc = head.indexOf('Status'); if (sc >= 0) row[sc] = 'New';
+  sh.appendRow(row);
   var who = name.join(' ') || phone || 'someone';
   try {
     MailApp.sendEmail(ev.email || EVENT_EMAIL, 'Registration – ' + ev.title + ' – ' + who,

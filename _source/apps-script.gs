@@ -408,7 +408,7 @@ function apiEventSave(token, f) {
   return saveEvent_(f, me.name + ' (' + me.user + ')');
 }
 
-function saveEvent_(f, by) {
+function cleanEvent_(f) {
   var clean = function (s, n) { return String(s || '').replace(/^[=+\-@]/, "'$&").slice(0, n || 300).trim(); };
   var line = function (s, n) { return clean(String(s || '').replace(/[\r\n]+/g, ' '), n); };
   var link = function (s) { s = line(s, 500); return /^https?:\/\//.test(s) ? s : ''; };
@@ -433,19 +433,32 @@ function saveEvent_(f, by) {
     form.push(item);
   });
   if (!form.length) throw new Error('Choose at least one question for the registration form.');
-  var sh = eventsSheet_(), all = eventRows_();
-  var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'event';
-  var base = slug, n = 2;
-  while (all.some(function (x) { return x.slug === slug; })) slug = base + '-' + (n++);
-  var img = '';
-  if (f.imagePath && /^\/images\/events\/[\w.\-]+$/.test(f.imagePath)) img = f.imagePath;
+  return { title: title, summary: line(f.summary, 300), description: clean(f.description, 5000), date: f.date, start: f.start, end: f.end || '',
+           venue: line(f.venue, 300), map: link(f.map), town: line(f.town, 80), closes: f.closes || '',
+           capacity: Number(f.capacity) > 0 ? Math.floor(Number(f.capacity)) : '', email: email, confirm: f.confirm === false ? 'No' : 'Yes',
+           form: form, notes: clean(f.notes, 600) };
+}
+
+function eventImage_(f, slug) {
+  if (f.imagePath && /^\/images\/events\/[\w.\-]+$/.test(f.imagePath)) return f.imagePath;
   if (f.photo && f.photo.data) {
     var blob = Utilities.newBlob(Utilities.base64Decode(f.photo.data), f.photo.type || 'image/jpeg', slug + '.jpg');
     if (blob.getBytes().length > 4 * 1024 * 1024) throw new Error('Image is too big (max 4 MB).');
     var file = photoFolder_().createFile(blob);
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    img = 'drive:' + file.getId();
+    return 'drive:' + file.getId();
   }
+  return null;
+}
+
+function saveEvent_(f, by) {
+  if (f.id) return updateEvent_(f);
+  var e = cleanEvent_(f), title = e.title, form = e.form;
+  var sh = eventsSheet_(), all = eventRows_();
+  var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'event';
+  var base = slug, n = 2;
+  while (all.some(function (x) { return x.slug === slug; })) slug = base + '-' + (n++);
+  var img = eventImage_(f, slug) || '';
   var ss = ss_(), tab = ('Reg – ' + title.replace(/[\[\]\*\?\/\\:]/g, ' ')).slice(0, 90), t = tab, m = 2;
   while (ss.getSheetByName(t)) t = tab.slice(0, 86) + ' ' + (m++);
   var reg = ss.insertSheet(t);
@@ -458,12 +471,69 @@ function saveEvent_(f, by) {
   var id = Utilities.getUuid().slice(0, 8);
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    sh.appendRow([id, slug, title, line(f.summary, 300), clean(f.description, 5000), f.date, "'" + f.start, f.end ? "'" + f.end : '',
-                  line(f.venue, 300), link(f.map), line(f.town, 80), img, f.closes || '', Number(f.capacity) > 0 ? Math.floor(Number(f.capacity)) : '',
-                  email, f.confirm === false ? 'No' : 'Yes', JSON.stringify(form), 'Open', by, new Date(), t, clean(f.notes, 600)]);
+    sh.appendRow([id, slug, title, e.summary, e.description, e.date, "'" + e.start, e.end ? "'" + e.end : '',
+                  e.venue, e.map, e.town, img, e.closes, e.capacity, e.email, e.confirm, JSON.stringify(form), 'Open', by, new Date(), t, e.notes]);
   } finally { lock.releaseLock(); }
   var live = triggerBuild_();
   return { id: id, slug: slug, tab: t, live: live, url: SITE_URL + '/special-events/' + slug + '/' };
+}
+
+/* edit an event in place: the web address (slug) and the registrations tab stay the same */
+function updateEvent_(f) {
+  var ev = eventRows_().filter(function (x) { return x.id === String(f.id); })[0];
+  if (!ev) throw new Error('Event not found – it may have been deleted.');
+  var e = cleanEvent_(f), sh = eventsSheet_();
+  var img = eventImage_(f, ev.slug);
+  if (img === null) img = f.removeImage ? '' : ev.image;
+  var reg = ss_().getSheetByName(ev.tab);
+  if (reg) {                                                // keep the registrations tab's columns in step with the questions
+    var head = reg.getRange(1, 1, 1, reg.getLastColumn()).getValues()[0].map(String);
+    var old = {};
+    ev.form.forEach(function (q) { old[q.k] = q.label; });
+    e.form.forEach(function (q) {
+      var col = old[q.k] !== undefined ? head.indexOf(old[q.k]) : -1;
+      if (col >= 0) { if (head[col] !== q.label) { reg.getRange(1, col + 1).setValue(q.label); head[col] = q.label; } return; }
+      if (head.indexOf(q.label) >= 0) return;
+      var st = head.indexOf('Status'); st = st < 0 ? head.length : st;
+      reg.insertColumnBefore(st + 1);
+      reg.getRange(1, st + 1).setValue(q.label).setFontWeight('bold').setBackground('#CF4520').setFontColor('#FFFFFF');
+      head.splice(st, 0, q.label);
+    });
+  }
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    sh.getRange(ev.row, 3, 1, 15).setValues([[e.title, e.summary, e.description, e.date, "'" + e.start, e.end ? "'" + e.end : '', e.venue, e.map,
+                                               e.town, img, e.closes, e.capacity, e.email, e.confirm, JSON.stringify(e.form)]]);
+    sh.getRange(ev.row, 22).setValue(e.notes);
+  } finally { lock.releaseLock(); }
+  var live = triggerBuild_();
+  return { id: ev.id, slug: ev.slug, tab: ev.tab, live: live, updated: true, url: SITE_URL + '/special-events/' + ev.slug + '/' };
+}
+
+function apiEventGet(token, id) {
+  admin_(token);
+  var ev = eventRows_().filter(function (x) { return x.id === String(id); })[0];
+  if (!ev) throw new Error('Event not found');
+  return { id: ev.id, title: ev.title, summary: ev.summary, description: ev.description, date: ev.date, start: ev.start, end: ev.end,
+           venue: ev.venue, map: ev.map, town: ev.town, image: ev.image, closes: ev.closes, capacity: ev.capacity || '', email: ev.email,
+           confirm: ev.confirm, form: ev.form, notes: ev.notes, count: regCount_(ev) };
+}
+
+/* delete: the event leaves the website and the Events tab; its registrations tab is kept (renamed "Deleted – …") */
+function apiEventDelete(token, id) {
+  admin_(token);
+  var ev = eventRows_().filter(function (x) { return x.id === String(id); })[0];
+  if (!ev) throw new Error('Event not found');
+  var reg = ss_().getSheetByName(ev.tab);
+  if (reg) {
+    var name = ('Deleted – ' + ev.tab.replace(/^Reg – /, '')).slice(0, 95), t = name, m = 2;
+    while (ss_().getSheetByName(t)) t = name.slice(0, 90) + ' ' + (m++);
+    reg.setName(t);
+  }
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { eventsSheet_().deleteRow(ev.row); } finally { lock.releaseLock(); }
+  triggerBuild_();
+  return true;
 }
 
 /* website registration form -> the event's own tab + email */
@@ -489,13 +559,23 @@ function eventRegister_(p) {
   });
   if (bad.length) return { ok: false, state: 'invalid', fields: bad };
   if (!sh) return { ok: false, state: 'missing' };
+  var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
   if (phone) {
-    var ti = -1;
-    ev.form.forEach(function (q, i) { if (q.type === 'tel' && ti < 0) ti = i; });
-    var col = sh.getRange(2, ti + 2, Math.max(1, sh.getLastRow() - 1), 1).getValues();
-    for (var i = 0; i < col.length; i++) if (String(col[i][0]).replace(/\D/g, '').slice(-10) === phone) return { ok: true, dup: true };
+    var tq = ev.form.filter(function (q) { return q.type === 'tel'; })[0], tc = tq ? head.indexOf(tq.label) : -1;
+    if (tc >= 0 && sh.getLastRow() > 1) {
+      var col = sh.getRange(2, tc + 1, sh.getLastRow() - 1, 1).getValues();
+      for (var i = 0; i < col.length; i++) if (String(col[i][0]).replace(/\D/g, '').slice(-10) === phone) return { ok: true, dup: true };
+    }
   }
-  sh.appendRow([new Date()].concat(vals).concat(['New', '']));
+  var row = head.map(function () { return ''; });
+  row[0] = new Date();
+  ev.form.forEach(function (q, i) {
+    var c = head.indexOf(q.label);
+    if (c < 0) { c = head.length; head.push(q.label); sh.getRange(1, c + 1).setValue(q.label); row.push(''); }
+    row[c] = vals[i];
+  });
+  var sc = head.indexOf('Status'); if (sc >= 0) row[sc] = 'New';
+  sh.appendRow(row);
   var who = name.join(' ') || phone || 'someone';
   try {
     MailApp.sendEmail(ev.email || EVENT_EMAIL, 'Registration – ' + ev.title + ' – ' + who,
@@ -637,7 +717,8 @@ button.small{background:#fff;border:1px solid var(--line);border-radius:99px;pad
 
 <div id="evArea" class="hidden">
 <div class="card">
-<h1>New special event</h1>
+<h1 id="evHead">New special event</h1>
+<div id="evEditNote" class="hint hidden" style="background:#FFF6E8;border-radius:10px;padding:10px 12px"></div>
 <p class="hint">Special events get their own page on the website (in English), a highlighted banner on the home page while registration is open, and their own registration form. Registrations go to a new tab in the sheet and are emailed to the contact email.</p>
 <p class="sub2">Event details</p>
 <label for="evTitle">Title</label><input id="evTitle" maxlength="120" placeholder="Content Creators Connect – Salem Linga Bhairavi Temple">
@@ -655,6 +736,7 @@ button.small{background:#fff;border:1px solid var(--line);border-radius:99px;pad
 <label for="evMap">Google Maps link <small>(optional)</small></label><input id="evMap" inputmode="url" placeholder="https://maps.app.goo.gl/...">
 <label for="evPhoto">Image / poster <small>(optional, JPG or PNG)</small></label><input id="evPhoto" type="file" accept="image/*" onchange="evShowPreview()">
 <img id="evPreview" alt="">
+<label id="evKeepImg" class="hidden" style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="evRemoveImg" type="checkbox" style="width:auto"> Remove the current image</label>
 <label for="evNotes">Note for registrants <small>(optional, e.g. "Lunch will be provided. Please carry an ID.")</small></label><textarea id="evNotes" rows="2" maxlength="600"></textarea>
 
 <p class="sub2">Registration</p>
@@ -672,6 +754,7 @@ button.small{background:#fff;border:1px solid var(--line);border-radius:99px;pad
 <button type="button" class="small" onclick="addQ()">+ Add your own question</button>
 
 <button class="main" id="evSaveBtn" onclick="evSave()">Create event</button>
+<button type="button" class="small hidden" id="evCancelBtn" onclick="evReset()">Cancel editing</button>
 <div class="msg" id="evMsg"></div>
 </div>
 
@@ -741,7 +824,7 @@ var STD = [
 ];
 var TYPES = [['text', 'Short answer'], ['textarea', 'Long answer'], ['number', 'Number'], ['select', 'Dropdown (choose one)'], ['yesno', 'Yes / No'], ['url', 'Link'], ['email', 'Email'], ['tel', 'Phone number']];
 var EVPHOTO = null, QN = 0;
-var EVINIT = false;
+var EVINIT = false, EVEDIT = null;
 
 function mode(m) {
   $('progArea').classList.toggle('hidden', m !== 'p'); $('evArea').classList.toggle('hidden', m !== 'e');
@@ -762,10 +845,10 @@ function evInit() {
   });
 }
 
-function addQ() {
+function addQ(q) {
   if (document.querySelectorAll('#customQs .cq').length >= 8) return msg('evMsg', 'Up to 8 of your own questions.');
-  QN++;
-  var d = document.createElement('div'); d.className = 'cq'; d.setAttribute('data-q', 'q' + QN);
+  var key = q && q.k ? q.k : 'q' + (++QN);
+  var d = document.createElement('div'); d.className = 'cq'; d.setAttribute('data-q', key);
   var types = TYPES.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + '</option>'; }).join('');
   d.innerHTML = '<label>Question</label><input class="ql" maxlength="160" placeholder="e.g. Content niche / primary focus area">' +
     '<div class="two"><div><label>Answer type</label><select class="qt">' + types + '</select></div>' +
@@ -774,6 +857,10 @@ function addQ() {
     '<button type="button" class="small">Remove</button>';
   d.querySelector('.qt').onchange = function () { d.querySelector('.qo').classList.toggle('hidden', this.value !== 'select'); };
   d.querySelector('button').onclick = function () { d.remove(); };
+  if (q && q.k) {
+    d.querySelector('.ql').value = q.label || ''; d.querySelector('.qt').value = q.type || 'text'; d.querySelector('.qr').checked = !!q.req;
+    if (q.type === 'select') { d.querySelector('.qo').classList.remove('hidden'); d.querySelector('.qopts').value = (q.opts || []).join(String.fromCharCode(10)); }
+  }
   $('customQs').appendChild(d);
 }
 
@@ -815,17 +902,73 @@ function evSave() {
             start: $('evStart').value, end: $('evEnd').value, venue: $('evVenue').value, map: $('evMap').value, town: $('evTown').value,
             closes: $('evCloses').value, capacity: $('evCap').value, email: $('evEmail').value, confirm: $('evConfirm').checked,
             notes: $('evNotes').value, photo: EVPHOTO, form: evForm() };
+  if (EVEDIT) { f.id = EVEDIT; f.removeImage = $('evRemoveImg').checked; }
   if (!f.title.trim()) return msg('evMsg', 'Write the event title.');
   if (!f.date || !f.start) return msg('evMsg', 'Choose the date and start time.');
   if (!f.form.length) return msg('evMsg', 'Choose at least one question.');
-  $('evSaveBtn').disabled = true; msg('evMsg', 'Creating…', true);
+  $('evSaveBtn').disabled = true; msg('evMsg', EVEDIT ? 'Saving…' : 'Creating…', true);
   google.script.run.withSuccessHandler(function (r) {
     $('evSaveBtn').disabled = false;
-    msg('evMsg', 'Created. ' + (r.live ? 'The page will be live in 2–3 minutes: ' : 'The page will be live within an hour: ') + r.url + '  ·  Registrations tab: ' + r.tab, true);
-    ['evTitle', 'evSummary', 'evDesc', 'evDate', 'evStart', 'evEnd', 'evVenue', 'evMap', 'evCloses', 'evCap', 'evNotes', 'evPhoto'].forEach(function (id) { $(id).value = ''; });
-    EVPHOTO = null; $('evPreview').style.display = 'none'; $('customQs').innerHTML = '';
+    var done = (r.updated ? 'Saved. ' : 'Created. ') + (r.live ? 'The page will update in 2–3 minutes: ' : 'The page will update within an hour: ') + r.url + '  ·  Registrations tab: ' + r.tab;
+    evReset(); msg('evMsg', done, true);
     evLoad();
   }).withFailureHandler(fail('evMsg', 'evSaveBtn')).apiEventSave(TOKEN, f);
+}
+
+function evReset() {
+  EVEDIT = null;
+  ['evTitle', 'evSummary', 'evDesc', 'evDate', 'evStart', 'evEnd', 'evVenue', 'evMap', 'evCloses', 'evCap', 'evNotes', 'evPhoto'].forEach(function (id) { $(id).value = ''; });
+  $('evTown').value = ''; $('evEmail').value = 'tnwestregion@gmail.com'; $('evConfirm').checked = true;
+  EVPHOTO = null; $('evPreview').style.display = 'none'; $('customQs').innerHTML = '';
+  $('evRemoveImg').checked = false; $('evKeepImg').classList.add('hidden');
+  STD.forEach(function (q) {
+    document.querySelector('[data-on="' + q.k + '"]').checked = !!q.on;
+    document.querySelector('[data-req="' + q.k + '"]').checked = !!q.req;
+  });
+  $('evHead').textContent = 'New special event'; $('evSaveBtn').textContent = 'Create event';
+  $('evCancelBtn').classList.add('hidden'); $('evEditNote').classList.add('hidden'); msg('evMsg', '');
+}
+
+function evEdit(id) {
+  msg('evMsg', 'Loading…', true);
+  google.script.run.withSuccessHandler(function (ev) {
+    evReset(); EVEDIT = ev.id;
+    var set = { evTitle: ev.title, evSummary: ev.summary, evDesc: ev.description, evDate: ev.date, evStart: ev.start, evEnd: ev.end,
+                evVenue: ev.venue, evMap: ev.map, evCloses: ev.closes, evCap: ev.capacity, evNotes: ev.notes, evEmail: ev.email || 'tnwestregion@gmail.com' };
+    Object.keys(set).forEach(function (k) { $(k).value = set[k] || ''; });
+    $('evTown').value = ev.town || ''; $('evConfirm').checked = ev.confirm !== false;
+    var std = {};
+    STD.forEach(function (q) { std[q.k] = q; document.querySelector('[data-on="' + q.k + '"]').checked = false; });
+    ev.form.forEach(function (q) {
+      if (std[q.k]) {
+        document.querySelector('[data-on="' + q.k + '"]').checked = true;
+        document.querySelector('[data-req="' + q.k + '"]').checked = !!q.req;
+        return;
+      }
+      var n = parseInt(String(q.k).slice(1), 10) || 0; if (n > QN) QN = n;
+      addQ(q);
+    });
+    if (ev.image) $('evKeepImg').classList.remove('hidden');
+    $('evHead').textContent = 'Edit: ' + ev.title; $('evSaveBtn').textContent = 'Save changes';
+    $('evCancelBtn').classList.remove('hidden');
+    var note = $('evEditNote');
+    note.textContent = 'You are editing an existing event. Its web address and registrations tab stay the same.' +
+      (ev.count ? ' ' + ev.count + ' people have already registered: new questions are added as new columns, and removed questions keep their old column in the sheet.' : '') +
+      (ev.image ? ' The current image stays unless you choose a new one.' : '');
+    note.classList.remove('hidden');
+    msg('evMsg', '');
+    $('evHead').scrollIntoView({ behavior: 'smooth' });
+  }).withFailureHandler(fail('evMsg')).apiEventGet(TOKEN, id);
+}
+
+function evDelete(x) {
+  if (!window.confirm('Delete "' + x.title + '"?' + String.fromCharCode(10, 10) + 'It will be removed from the website. ' +
+      (x.count ? 'Its ' + x.count + ' registrations stay in the sheet, in a tab renamed "Deleted – …".' : 'Its registrations tab stays in the sheet, renamed "Deleted – …".') +
+      ' This cannot be undone from the app.')) return;
+  google.script.run.withSuccessHandler(function () {
+    if (EVEDIT === x.id) evReset();
+    msg('evMsg', 'Deleted. The website will update in 2–3 minutes.', true); evLoad();
+  }).withFailureHandler(fail('evMsg')).apiEventDelete(TOKEN, x.id);
 }
 
 function evLoad() {
@@ -856,6 +999,8 @@ function evLoad() {
       }
       if (x.status !== 'Hidden') add('Hide', 'Hidden', 'Remove this event from the website? Registrations stay in the sheet.');
       else add('Show again', 'Closed');
+      var eb = document.createElement('button'); eb.textContent = 'Edit'; eb.onclick = function () { evEdit(x.id); }; acts.insertBefore(eb, acts.firstChild);
+      var db = document.createElement('button'); db.textContent = 'Delete'; db.style.color = '#8A2A10'; db.onclick = function () { evDelete(x); }; acts.appendChild(db);
       row.appendChild(acts);
       l.appendChild(row);
     });
