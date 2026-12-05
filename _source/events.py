@@ -316,10 +316,30 @@ def build_hub(g):
     g.write(PATH + "index.html", g.head(title, desc, PATH, schemas, lang="en") + _en.header(g, "SE", None, "/") + body + _en.footer(g))
 
 
+# old event addresses that were shared before an event was re-created: old slug -> current slug
+REDIRECTS = {
+    "content-creators-connect-salem-linga-bhairavi": "content-creator-connect-salem-linga-bhairavi",   # 24 Dec version, replaced by the 23 Dec event
+}
+
+
+def build_redirect(old, new, g):
+    to = f"/{PATH}{new}/"
+    g.write(f"{PATH}{old}/index.html", f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved – Isha Yoga West</title>
+<meta name="robots" content="noindex,follow"><link rel="canonical" href="{g.DOM}{to}">
+<meta http-equiv="refresh" content="0; url={to}"><script>location.replace("{to}" + location.search + location.hash)</script></head>
+<body><p>This event page has moved: <a href="{to}">{g.DOM}{to}</a></p></body></html>
+""")
+
+
 def build(g):
     build_hub(g)
     for ev in EVENTS:
         build_event(ev, g)
+    live = {e["slug"] for e in EVENTS}
+    for old, new in REDIRECTS.items():
+        if old not in live:
+            build_redirect(old, new, g)
 
 
 def paths():
