@@ -435,7 +435,10 @@ def local_ta(c):
     ven = TF.venues_for(c, HIST, SATHSANG)
     held = past_held(c)
     near = TF.nearest_permanent(c, CENTRES, 3)
-    served = TF.served_towns(c, CENTRES) if perm else []
+    has_own = 'class="dist"' in EXTRA.get(c["slug"], "")      # page already has its own checked distance table (Pallipalayam)
+    served = TF.served_towns(c, CENTRES) if perm and not has_own else []
+    if has_own:
+        near = []
     out = []
     if perm:
         if served:

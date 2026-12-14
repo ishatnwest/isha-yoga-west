@@ -216,11 +216,12 @@ def local_en(g, c):
     near = g.TF.nearest_permanent(c, g.CENTRES, 3)
     out = []
     if perm:
-        served = g.TF.served_towns(c, g.CENTRES)
+        own = "Distance to Pallipalayam" in g.EXTRA.get(c["slug"], "")     # page already has its own checked distances
+        served = [] if own else g.TF.served_towns(c, g.CENTRES)
         if served:
             rows = "".join(f'<tr><td><a href="/{P}{g.url(x)}">{x["en"]}</a></td><td>about {d} km</td></tr>' for d, x in served)
             out.append(f'<h3>Towns that look to this centre</h3><table class="dist"><tr><th>Town</th><th>Distance</th></tr>{rows}</table>')
-        if near:
+        if near and not own:
             out.append("<p>Other permanent centres: " + ", ".join(f'<a href="/{P}{g.url(x)}">{x["en"]}</a> (about {d} km)' for d, x in near[:2]) + ".</p>")
     else:
         rows = "".join(f'<tr><td><a href="/{P}{g.url(x)}">Isha Yoga Center {x["en"]}</a></td><td>about {d} km</td></tr>' for d, x in near)
