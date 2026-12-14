@@ -33,10 +33,12 @@ def dates_ta(p):
     return f"{MONTHS[s.month-1]} {s.day} – {MONTHS[e.month-1]} {e.day}, {e.year}"
 
 
-import sheet_programs, quotes as quotes_mod, events as events_mod
+import sheet_programs, quotes as quotes_mod, events as events_mod, town_facts as TF
 QUOTES = [q for q in quotes_mod.load() if q['d'] <= TODAY_S]   # newest first
 QPATH = 'sadhguru-quotes-tamil/'
 ALL_PROGRAMS = list(PROGRAMS) + sheet_programs.load(CENTRES, PROGRAM_TYPES)   # data.py + Google Sheet
+HIST = TF.update_history(ALL_PROGRAMS)        # every program ever listed, per town (grows; feeds the "held here" facts)
+SATHSANG = TF.load_sathsang()
 def _prio(p):
     """Order on every list: 7-day Isha Yoga first, then free classes, then Sathsang, then the rest; by date within each."""
     t = p["type"]
@@ -367,27 +369,94 @@ IE_CARDS = """<div class="cards">
 </div>"""
 
 
+PTYPE_TA = {"ie": "7 நாள் ஈஷா யோகா வகுப்பு", "sathsang": "மாதாந்திர சத்சங்கம்"}
+
+
+def ptype_ta(t): return PTYPE_TA.get(t) or PROGRAM_TYPES[t].get("short_ta") or PROGRAM_TYPES[t]["ta"]
+
+
+def past_held(c):
+    """Programs already held in this town (newest first)."""
+    return [h for h in TF.history_for(c["slug"], HIST) if h["end"] < TODAY_S]
+
+
+def last_ie(c):
+    for h in TF.history_for(c["slug"], HIST):
+        if h["type"] == "ie" and h.get("batches_ta"):
+            return h
+    return None
+
+
+def hdates_ta(h):
+    d = dates_ta({"start": h["start"], "end": h["end"]})
+    return d.split(" – ")[0] + ", " + h["start"][:4] if h["start"] == h["end"] and " – " in d and not d.split(" – ")[0][-4:].isdigit() else (d.split(" – ")[0] if h["start"] == h["end"] else d)
+
+
 def centre_faq(c):
     n = c["ta"]
+    short = n.split(" – ")[-1]
     ps = progs_for(c["slug"])
-    when = (f"அடுத்த 7 நாள் ஈஷா யோகா வகுப்பு {dates_ta(ps[0])} நடைபெறுகிறது. விவரங்களுக்கு அழையுங்கள்: {fmt_phone(phone(c))}."
-            if ps else f"{n} பகுதியில் 7 நாள் ஈஷா யோகா வகுப்பு அவ்வப்போது நடைபெறுகிறது. இந்தப் பக்கத்தில் உங்கள் பெயரையும் எண்ணையும் பதிவு செய்தால், அடுத்த வகுப்பு தேதி அறிவிக்கப்பட்டதும் தன்னார்வலர் அழைப்பார்.")
-    if c["kind"] == "permanent" and c.get("address_ta"):
-        where = f"{n} ஈஷா யோகா மையம்: {c['address_ta']}. சில வகுப்புகள் அருகிலுள்ள மண்டபங்களிலும் நடைபெறலாம்; ஒவ்வொரு வகுப்பின் இடமும் இந்தப் பக்கத்தில் அறிவிக்கப்படும்."
-    elif c["kind"] == "permanent":
-        where = f"{n} ஈஷா யோகா மையத்தின் முகவரி விரைவில் இங்கே சேர்க்கப்படும். இப்போதைக்கு வழி அறிய அழையுங்கள்: {fmt_phone(phone(c))}."
+    ph = fmt_phone(phone(c))
+    held = past_held(c)
+    ven = TF.venues_for(c, HIST, SATHSANG)
+    near = TF.nearest_permanent(c, CENTRES, 1)
+    ie = [p for p in ps if p["type"] == "ie"]
+    if ie:
+        when = f"அடுத்த 7 நாள் ஈஷா யோகா வகுப்பு {dates_ta(ie[0])} நடைபெறுகிறது. விவரங்களுக்கு அழையுங்கள்: {ph}."
+    elif held:
+        when = f"இங்கே கடைசியாக {ptype_ta(held[0]['type'])} {hdates_ta(held[0])} நடந்தது. அடுத்த தேதி அறிவிக்கப்பட்டதும் அழைக்க, இந்தப் பக்கத்தில் பெயரைப் பதிவு செய்யுங்கள்."
     else:
-        where = f"{n} பகுதியில் வகுப்புகள் ஒரு திருமண மண்டபம் அல்லது அரங்கில் நடைபெறும். ஒவ்வொரு வகுப்புக்கும் இடம் இந்தப் பக்கத்தில் அறிவிக்கப்படும்."
+        when = f"இங்கே 7 நாள் வகுப்பு அவ்வப்போது நடைபெறுகிறது. பெயரைப் பதிவு செய்தால், தேதி அறிவிக்கப்பட்டதும் தன்னார்வலர் அழைப்பார்."
+    if c["kind"] == "permanent" and c.get("address_ta"):
+        where = f"மையத்தின் முகவரி: {c['address_ta']}." + (f" சில வகுப்புகள் வேறு இடங்களிலும் நடந்துள்ளன – எ.கா. {ven[0][0]}." if ven and ven[0][0][:12] not in c['address_ta'] else "")
+    elif ven:
+        where = f"இங்கே வகுப்புகள் நடந்த இடங்களில் ஒன்று: {ven[0][0]}. ஒவ்வொரு வகுப்பின் இடமும் இந்தப் பக்கத்தில் அறிவிக்கப்படும்."
+    else:
+        where = "வகுப்புகள் உள்ளூர் திருமண மண்டபம் அல்லது அரங்கில் நடைபெறும்; இடம் ஒவ்வொரு வகுப்புக்கும் இந்தப் பக்கத்தில் அறிவிக்கப்படும்."
+    if near and c["kind"] != "permanent":
+        where += f" அருகிலுள்ள நிரந்தர மையம் {near[0][1]['ta']} – சுமார் {near[0][0]} கி.மீ."
+    li = last_ie(c)
+    if li:
+        fee = f"; கட்டணம் ₹{li['fee']}" if str(li.get("fee", "")).replace(",", "").isdigit() else ""
+        timing = f"{hdates_ta(li)} நடந்த வகுப்பு {' / '.join(li['batches_ta'])} பேட்ச்களில் நடைபெற்றது{fee}. ஒவ்வொரு வகுப்பின் நேரமும் கட்டணமும் இந்தப் பக்கத்தில் அறிவிக்கப்படும்; {ph} எண்ணில் அழைத்தும் கேட்கலாம்."
+    else:
+        timing = f"பொதுவாக காலை அல்லது மாலை பேட்ச், தினமும் சுமார் இரண்டரை மணி நேரம். நேரமும் கட்டணமும் ஒவ்வொரு வகுப்புக்கும் அறிவிக்கப்படும்; {ph} எண்ணில் அழைத்துக் கேட்கலாம்."
     return [
-        (f"{n} பகுதியில் ஈஷா யோகா வகுப்பு எப்போது?", when),
-        (f"{n} ஈஷா யோகா வகுப்பு எங்கே நடைபெறும்?", where),
-        ("7 நாள் வகுப்பில் என்ன கற்றுக்கொள்வேன்?", "சத்குரு வடிவமைத்த ஈஷா யோகா (இன்னர் இன்ஜினியரிங்) வகுப்பில், வாழ்க்கையை அமைதியாகவும் தெளிவாகவும் நடத்துவதற்கான கருவிகள் கற்றுத்தரப்படும். நிறைவில் ஷாம்பவி மஹாமுத்ரா க்ரியா தீட்சை வழங்கப்படும் – தினமும் 21 நிமிடம் வீட்டில் செய்யக்கூடிய பயிற்சி."),
-        ("யோகா அனுபவம் தேவையா? யார் கலந்துகொள்ளலாம்?", "யோகா அனுபவம் தேவையில்லை. மாணவர்கள், வேலைக்குச் செல்பவர்கள், இல்லத்தரசிகள், முதியவர்கள் என ஆண்கள், பெண்கள் அனைவரும் கலந்துகொள்ளலாம்."),
-        ("வகுப்பு நேரம் என்ன?", "பொதுவாக காலை அல்லது மாலை பேட்ச் உண்டு; தினமும் சுமார் இரண்டரை மணி நேரம். ஒவ்வொரு வகுப்பின் சரியான நேரமும் இந்தப் பக்கத்தில் அறிவிக்கப்படும்."),
-        ("கட்டணம் எவ்வளவு? எப்படிப் பதிவு செய்வது?", f"கட்டண விவரம் ஒவ்வொரு வகுப்புக்கும் அறிவிக்கப்படும். இந்தப் பக்கத்தில் உள்ள படிவத்தில் விவரம் அனுப்பலாம், அல்லது {fmt_phone(phone(c))} எண்ணில் அழைக்கலாம் / WhatsApp செய்யலாம்."),
-        (f"{n.split(' – ')[-1]} பகுதியில் இலவச யோகா வகுப்பு உண்டா?", f"ஆம். ஈஷா தன்னார்வலர்கள் {n} பகுதியில் இலவச சூர்ய சக்தி யோகா வகுப்புகள் நடத்துகிறார்கள். அடுத்த வகுப்பு தேதி அறிய இந்தப் பக்கத்தில் பெயர் பதிவு செய்யுங்கள் அல்லது {fmt_phone(phone(c))} எண்ணில் அழையுங்கள்."),
-        (f"{n.split(' – ')[-1]} பகுதியில் தியான வகுப்பு (meditation class) உண்டா?", "ஆம். 7 நாள் ஈஷா யோகா வகுப்பில் ஷாம்பவி மஹாமுத்ரா க்ரியா என்ற தியானப் பயிற்சி கற்றுத்தரப்படுகிறது. இலவசமாகத் தொடங்க சத்குருவின் ஈஷா க்ரியா தியானம் உள்ளது; தன்னார்வலர்கள் வழிகாட்டுவார்கள்."),
+        (f"{short} பகுதியில் ஈஷா யோகா வகுப்பு எப்போது?", when),
+        (f"{short} ஈஷா யோகா வகுப்பு எங்கே நடைபெறும்?", where),
+        ("வகுப்பு நேரம், கட்டணம் என்ன?", timing),
+        ("இங்கே இலவச யோகா வகுப்பு உண்டா?", f"ஆம் – இலவச சூர்ய சக்தி வகுப்பு. அடுத்த தேதி அறிய பெயர் பதிவு செய்யுங்கள் அல்லது {ph} எண்ணில் அழையுங்கள்."),
     ]
+
+
+def local_ta(c):
+    """Town-specific facts: where it is, distances, venues used, programs already held."""
+    n, short, perm = c["ta"], c["ta"].split(" – ")[-1], c["kind"] == "permanent"
+    ven = TF.venues_for(c, HIST, SATHSANG)
+    held = past_held(c)
+    near = TF.nearest_permanent(c, CENTRES, 3)
+    served = TF.served_towns(c, CENTRES) if perm else []
+    out = []
+    if perm:
+        if served:
+            rows = "".join(f'<tr><td><a href="/{url(x)}">{x["ta"]}</a></td><td>சுமார் {d} கி.மீ</td></tr>' for d, x in served)
+            out.append(f'<h3>இந்த மையத்தை நாடும் ஊர்கள்</h3><table class="dist"><tr><th>ஊர்</th><th>தூரம்</th></tr>{rows}</table>')
+        if near:
+            out.append("<p>மற்ற நிரந்தர மையங்கள்: " + ", ".join(f'<a href="/{url(x)}">{x["ta"]}</a> (சுமார் {d} கி.மீ)' for d, x in near[:2]) + ".</p>")
+    else:
+        rows = "".join(f'<tr><td><a href="/{url(x)}">{x["ta"]} ஈஷா யோகா மையம்</a></td><td>சுமார் {d} கி.மீ</td></tr>' for d, x in near)
+        out.append(f'<p>{short}, {DISTRICT_TA[c["district"]].replace("மாவட்டம்", "மாவட்டத்தில்")} உள்ளது. இங்கே நிரந்தர மையக் கட்டடம் இல்லை; வகுப்புகளும் சத்சங்கங்களும் உள்ளூர் மண்டபம், பள்ளி அல்லது அரங்கில் நடைபெறுகின்றன.</p>')
+        out.append(f'<table class="dist"><tr><th>அருகிலுள்ள நிரந்தர மையம்</th><th>தூரம் (தோராயமாக)</th></tr>{rows}</table>')
+        ct = TF.nearest_class_towns(c, CENTRES)
+        if ct:
+            out.append("<p>அருகில் வகுப்புகள் நடக்கும் மற்ற ஊர்கள்: " + ", ".join(f'<a href="/{url(x)}">{x["ta"]}</a> (சுமார் {d} கி.மீ)' for d, x in ct) + ".</p>")
+    if ven:
+        kind = {"ie": "7 நாள் வகுப்பு", "sathsang": "சத்சங்கம்"}
+        out.append("<h3>இதுவரை வகுப்புகள் நடந்த இடங்கள்</h3><ul>" + "".join(f"<li>{E(v[0])} <small>({kind.get(v[2], ptype_ta(v[2]) if v[2] in PROGRAM_TYPES else 'சத்சங்கம்')})</small></li>" for v in ven[:4]) + "</ul>")
+    if held:
+        out.append("<h3>சமீபத்தில் நடந்த வகுப்புகள்</h3><ul>" + "".join(f"<li>{hdates_ta(h)} – {ptype_ta(h['type'])}</li>" for h in held[:4]) + "</ul>")
+    out.append('<p class="src">தூரம் சாலை வழியில் தோராயமானது; பயணத்துக்கு முன் வகுப்பு இடத்தை உறுதிசெய்யுங்கள்.</p>')
+    return "\n".join(out)
 
 
 FREE_PATH = "free-yoga-classes/"
@@ -414,45 +483,24 @@ EXTRA = {
 
 
 def free_block(c):
-    """Free yoga (Surya Shakti) + meditation section on every town page."""
-    n, en = c["ta"], c["en"]
+    """Free yoga (Surya Shakti), meditation and who-can-join, in one short section."""
+    n = c["ta"]
     short = n.split(" – ")[-1]
     return f"""<h2 id="free" style="margin-top:44px">{short} – இலவச யோகா வகுப்பு & தியான வகுப்புகள்</h2>
-<p>{n} பகுதியில் ஈஷா தன்னார்வலர்கள் <b>இலவச யோகா வகுப்புகள்</b> நடத்துகிறார்கள் – <b>சூர்ய சக்தி</b>, உடலை சூரியனுடன் ஒத்திசைவாக்கி வலிமையாக்கும் ஈஷா ஹட யோகப் பயிற்சி. 7 வயதுக்கு மேற்பட்ட ஆண்கள், பெண்கள், முதல்முறை வருபவர்கள் அனைவரும் கலந்துகொள்ளலாம்; கட்டணம் இல்லை.</p>
-<ul>
-<li><b>இலவச யோகா பயிற்சி – {short}:</b> அடுத்த இலவச சூர்ய சக்தி வகுப்பு தேதி, நேரம், இடம் இந்தப் பக்கத்தில் அறிவிக்கப்படும்; பெயர் பதிவு செய்தால் தன்னார்வலர் அழைப்பார்.</li>
-<li><b>பெண்களுக்கான இலவச யோகா வகுப்பு:</b> பெண்கள் தயக்கமின்றி கலந்துகொள்ளலாம்; காலை அல்லது மாலை நேரம்.</li>
-<li><b>தியான வகுப்பு / தியான பயிற்சி – {short}:</b> இலவசமாகத் தொடங்க சத்குருவின் “ஈஷா க்ரியா” என்ற எளிய வழிகாட்டப்பட்ட தியானம்; ஆழமான தியானப் பயிற்சிக்கு 7 நாள் ஈஷா யோகா வகுப்பில் ஷாம்பவி மஹாமுத்ரா க்ரியா.</li>
-</ul>
-<p><a href="/{FREE_PATH}">எல்லா ஊர்களிலும் இலவச யோகா வகுப்புகள் →</a></p>"""
+<p>ஈஷா தன்னார்வலர்கள் நடத்தும் <b>இலவச யோகா வகுப்புகள்</b> – <b>சூர்ய சக்தி</b> – 7 வயதுக்கு மேற்பட்ட அனைவருக்கும்; இல்லத்தரசிகள், வேலைக்குச் செல்பவர்கள், முதல்முறை வருபவர்கள் என யார் வேண்டுமானாலும் வரலாம். <b>பெண்களுக்கான இலவச யோகா வகுப்பு</b> நேரமும் அறிவிக்கப்படும். <b>இலவச யோகா பயிற்சி</b> தேதி இந்தப் பக்கத்தில் வரும்.</p>
+<p><b>தியான வகுப்பு / தியான பயிற்சி:</b> சத்குருவின் “ஈஷா க்ரியா” இலவசம்; ஆழமான பயிற்சிக்கு 7 நாள் வகுப்பில் ஷாம்பவி மஹாமுத்ரா க்ரியா. <a href="/{FREE_PATH}">இலவச வகுப்புகள் – எல்லா ஊர்களிலும் →</a></p>"""
 
 
 def en_html(c, nearest):
     en, perm, p_ = c["en"], c["kind"] == "permanent", phone(c)
-    alts = [a for a in c.get("aliases", []) if a.isascii() and a.lower() != en.lower()]
-    name = en + (f" ({', '.join(a.title() for a in alts)})" if alts else "")
-    near = NEAR_EN.get(c["slug"], [])
-    near_s = ", ".join(near)
-    if perm:
-        h = f"Isha Yoga Center {en} – yoga and meditation classes"
-        p1 = (f"Looking for yoga classes in {name}? Isha Yoga Center {en} is the permanent Isha yoga centre (Isha Foundation) for {en} and nearby areas"
-              f"{' such as the villages listed below' if near else ''}. It conducts the 7-day Isha Yoga program, Inner Engineering, in Tamil, with initiation into Shambhavi Mahamudra Kriya, "
-              "a guided yoga and meditation practice you continue at home.")
-        p3 = (f"Google Maps listing: {c['listing']}. " if c.get("listing") else "") + (f"Address: {c['address_en']}. " if c.get("address_en") else "") + f"Contact number: {fmt_phone(p_)} (call or WhatsApp)."
-    else:
-        h = f"Yoga classes in {en} – Isha Yoga"
-        p1 = (f"Looking for yoga classes in {name}? There is no permanent Isha yoga centre here; the 7-day Isha Yoga program of Isha Foundation (Inner Engineering, in Tamil) "
-              f"is held from time to time in a local hall, for people from the town and nearby villages. It includes initiation into Shambhavi Mahamudra Kriya, "
-              "a guided yoga and meditation practice you continue at home.")
-        p3 = (f"Nearest permanent centre: Isha Yoga Center {nearest['en']}. " if nearest else "") + f"Contact number: {fmt_phone(p_)} (call or WhatsApp)."
-    p2 = ("Who can join: men and women – ladies, homemakers, students, working professionals and seniors. No yoga experience is needed; beginners are welcome. "
-          "It is a 7-day course; early morning and evening batches are usually offered. Class time, venue and fees are announced on this page for each program.")
-    pf = (f"Free yoga classes in {name}: Isha volunteers conduct free Surya Shakti yoga classes, open to everyone above 7 years – ladies, beginners and students, at no cost. "
-          f"Meditation classes in {en}: start free with Isha Kriya, a simple guided meditation by Sadhguru, and learn Shambhavi Mahamudra Kriya in the 7-day program. "
-          f"Register your name on this page to hear about the next free class.")
-    pn = (f"<h3>Yoga classes near {near_s}</h3><p>People from these places join the Isha Yoga programs, free yoga classes and meditation classes held here – "
-          f"it is their nearest Isha Yoga {'centre' if perm else 'program venue'}. Call {fmt_phone(p_)} for the venue and directions.</p>") if near else ""
-    return f'<div class="en" lang="en" style="margin-top:44px"><h2>{h}</h2><p>{p1}</p>{pn}<p>{pf}</p><p>{p2}</p><p>{p3} Use the form on this page to be told about the next program.</p></div>'
+    near = TF.nearest_permanent(c, CENTRES, 1)
+    ven = TF.venues_for(c, HIST, SATHSANG)
+    h = f"Isha Yoga Center {en}" if perm else f"Yoga classes in {en} – Isha Yoga"
+    p1 = (f"The permanent Isha Yoga centre for {en}" + (f" ({c['address_en']})" if c.get("address_en") else "") + "." if perm else
+          f"Isha Yoga programs in {en} are held in local halls" + (f" such as {ven[0][1]}" if ven else "") + "." +
+          (f" The nearest permanent centre is {near[0][1]['en']}, about {near[0][0]} km away." if near else ""))
+    return (f'<div class="en" lang="en" style="margin-top:44px"><h2>{h}</h2><p>{p1} Free Surya Shakti yoga classes, meditation (Isha Kriya) and the 7-day Isha Yoga program (Inner Engineering) are conducted in Tamil. '
+            f'Call or WhatsApp {fmt_phone(p_)}. <a href="/en/{url(c)}">Read this page in English →</a></p></div>')
 
 
 def build_centre(c):
@@ -489,11 +537,9 @@ def build_centre(c):
     elif perm:
         place = f"""<h2>மையத்தின் முகவரி</h2><div class="empty">{n} ஈஷா யோகா மையத்தின் முகவரி விரைவில் சேர்க்கப்படும். வழி அறிய அழையுங்கள்: <a href="tel:+91{p_}">{fmt_phone(p_)}</a></div>"""
     else:
-        place = f"""<h2>வகுப்பு எங்கே நடைபெறும்?</h2>
-<p>{n} பகுதியில் நிரந்தர மையம் இல்லை; வகுப்புகள் உள்ளூர் திருமண மண்டபம் அல்லது அரங்கில் நடைபெறும். ஒவ்வொரு வகுப்பின் இடமும் நேரமும் இந்தப் பக்கத்தில் அறிவிக்கப்படும்.</p>
-{f'<p>அருகிலுள்ள நிரந்தர மையம்: <a href="/{url(nearest)}">{nearest["ta"]} ஈஷா யோகா மையம்</a>.</p>' if nearest else ''}"""
+        place = f"""<h2>{short_ta} – வகுப்பு எங்கே நடைபெறும்?</h2>"""
 
-    related = [x for x in CENTRES if x["district"] == c["district"] and x["slug"] != c["slug"]]
+    related = [x for d, x in sorted([(TF.km(c, x) or 999, x) for x in CENTRES if x["district"] == c["district"] and x["slug"] != c["slug"]], key=lambda t: t[0])[:6]]
     rel_html = "".join(f'<li><a href="/{url(x)}"><span>{x["ta"]}</span><em class="{"p" if x["kind"] == "permanent" else ""}">{"நிரந்தர மையம்" if x["kind"] == "permanent" else "வகுப்புகள்"}</em></a></li>' for x in related)
 
     faqs = centre_faq(c)
@@ -528,27 +574,17 @@ def build_centre(c):
 <section class="s"><div class="wrap grid12">
 <div>
 <h2>{n} – வரவிருக்கும் வகுப்புகள்</h2>
-{program_rows(ps, "np-" + c["slug"], f"<b>அடுத்த வகுப்பு தேதி விரைவில் அறிவிக்கப்படும்.</b><br>பக்கத்தில் உள்ள படிவத்தில் உங்கள் பெயரைப் பதிவு செய்யுங்கள் – {n} பகுதியில் வகுப்பு அறிவிக்கப்பட்டதும் தன்னார்வலர் அழைப்பார்.", show_centre=False)}
+{program_rows(ps, "np-" + c["slug"], f"<b>அடுத்த வகுப்பு தேதி விரைவில் அறிவிக்கப்படும்.</b><br>பக்கத்தில் உள்ள படிவத்தில் உங்கள் பெயரைப் பதிவு செய்யுங்கள் – இங்கே வகுப்பு அறிவிக்கப்பட்டதும் தன்னார்வலர் அழைப்பார்.", show_centre=False)}
+
+<div style="margin-top:44px">{place}</div>
+{local_ta(c)}
 
 {free_block(c)}
 
 <h2 style="margin-top:44px">7 நாள் ஈஷா யோகா வகுப்பு (இன்னர் இன்ஜினியரிங்)</h2>
-<p>சத்குரு வடிவமைத்த இந்த வகுப்பு ஆங்கிலத்தில் “Inner Engineering” என்று அழைக்கப்படுகிறது. 7 நாட்களில் உடல், மனம், உணர்ச்சிகளை சமநிலையில் வைத்திருக்கும் வழிகள் கற்றுத்தரப்பட்டு, நிறைவில் <b>ஷாம்பவி மஹாமுத்ரா க்ரியா</b> தீட்சை வழங்கப்படும். <a href="/isha-yoga-7-day-program/">வகுப்பைப் பற்றி மேலும்</a></p>
-{IE_CARDS}
+<p>சத்குரு வடிவமைத்த 7 நாள் வகுப்பு; நிறைவில் <b>ஷாம்பவி மஹாமுத்ரா க்ரியா</b> தீட்சை – தினமும் வீட்டில் செய்யும் தியானப் பயிற்சி. யோகா அனுபவம் தேவையில்லை. <a href="/isha-yoga-7-day-program/">வகுப்பைப் பற்றி முழு விவரம் →</a></p>
 
-<div style="margin-top:44px">{place}</div>
-
-<h2 style="margin-top:44px">யாருக்கான வகுப்பு?</h2>
-<ul>
-<li><b>பெண்களுக்கு</b> – இல்லத்தரசிகள், வேலைக்குச் செல்லும் பெண்கள் அனைவரும் கலந்துகொள்ளலாம்.</li>
-<li><b>வேலைக்குச் செல்பவர்களுக்கு</b> – காலை அல்லது மாலை பேட்ச்; உங்கள் நேரத்திற்கு ஏற்றதைத் தேர்ந்தெடுக்கலாம்.</li>
-<li><b>முதல்முறை வருபவர்களுக்கு</b> – யோகா அனுபவம் தேவையில்லை.</li>
-<li><b>தியானம் கற்க விரும்புபவர்களுக்கு</b> – ஷாம்பவி மஹாமுத்ரா, தினமும் வீட்டில் செய்யக்கூடிய தியானப் பயிற்சி.</li>
-</ul>
-
-<h2 style="margin-top:44px">அருகிலுள்ள பகுதிகள்</h2>
-<p>இந்தப் பகுதி மக்களும் {n} வகுப்பில் கலந்துகொள்ளலாம்:</p>
-<ul class="chips">{"".join(f"<li>{x}</li>" for x in near)}</ul>
+{f'<p style="margin-top:28px">அருகிலுள்ள பகுதிகளிலிருந்தும் வரலாம்: {", ".join(near)}.</p>' if near else ''}
 
 <h2 style="margin-top:44px">அடிக்கடி கேட்கப்படும் கேள்விகள்</h2>
 {faq_html(faqs)}
@@ -559,7 +595,7 @@ def build_centre(c):
 {inquiry(c["slug"], f"{n} – அடுத்த வகுப்பு பற்றி அறிய")}
 </div></section>
 
-{f'<section class="s alt"><div class="wrap"><h2>{DISTRICT_TA[c["district"]]} – மற்ற மையங்கள்</h2><ul class="towns">{rel_html}</ul><p><a href="/isha-yoga-centres/">எல்லா மையங்களும் →</a></p></div></section>' if related else ''}
+{f'<section class="s alt"><div class="wrap"><h2>{DISTRICT_TA[c["district"]]} – அருகிலுள்ள மையங்கள்</h2><ul class="towns">{rel_html}</ul><p><a href="/isha-yoga-centres/">எல்லா மையங்களும் →</a></p></div></section>' if related else ''}
 """
     write(path + "index.html", head(title, desc, path, schemas) + header("isha-yoga-centres/", c) + body + footer(c))
 

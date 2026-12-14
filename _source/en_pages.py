@@ -163,30 +163,85 @@ def name_en(c):
     return c["en"].replace(" – ", " ")
 
 
+PTYPE_EN = {"ie": "7-day Isha Yoga program", "sathsang": "Monthly Sathsang"}
+
+
+def ptype_en(g, t): return PTYPE_EN.get(t) or g.PROGRAM_TYPES[t]["en"]
+
+
+def hdates_en(g, h): return g.dates_en({"start": h["start"], "end": h["end"]})
+
+
 def centre_faq(g, c):
-    n = c["en"]
+    n = name_en(c)
     ps = g.progs_for(c["slug"])
     p_ = g.fmt_phone(g.phone(c))
+    held = g.past_held(c)
+    ven = g.TF.venues_for(c, g.HIST, g.SATHSANG)
+    near = g.TF.nearest_permanent(c, g.CENTRES, 1)
     ie = [p for p in ps if p["type"] == "ie"]
-    when = (f"The next 7-day Isha Yoga program here is on {g.dates_en(ie[0])}. Call {p_} for details."
-            if ie else f"The 7-day Isha Yoga program is held in {n} from time to time. Register your name and number on this page and a volunteer will call you when the next date is announced.")
-    if c["kind"] == "permanent" and c.get("address_en"):
-        where = f"Isha Yoga Center {n}: {c['address_en']}. Some programs are held in nearby halls; the venue of each program is announced on this page."
-    elif c["kind"] == "permanent":
-        where = f"The address of the Isha Yoga centre in {n} will be added here soon. For directions, call {p_}."
+    if ie:
+        when = f"The next 7-day Isha Yoga program here is on {g.dates_en(ie[0])}. Call {p_} for details."
+    elif held:
+        when = f"The last one here was the {ptype_en(g, held[0]['type'])}, {hdates_en(g, held[0])}. Register your name on this page to be called when the next date is announced."
     else:
-        where = f"In {n}, classes are held in a marriage hall or community hall. The venue of each program is announced on this page."
+        when = f"The 7-day program is held in {n} from time to time. Register your name and a volunteer will call you when the next date is announced."
+    if c["kind"] == "permanent" and c.get("address_en"):
+        where = f"At the centre: {c['address_en']}." + (f" Programs have also been held at {ven[0][1]}." if ven and ven[0][1][:12] not in c["address_en"] else "")
+    elif ven:
+        where = f"Programs here have been held at {ven[0][1]}. The venue of each program is announced on this page."
+    else:
+        where = "In a local marriage hall or community hall; the venue of each program is announced on this page."
+    if near and c["kind"] != "permanent":
+        where += f" The nearest permanent centre is {near[0][1]['en']}, about {near[0][0]} km away."
+    li = g.last_ie(c)
+    if li:
+        fee = f", fee ₹{li['fee']}" if str(li.get("fee", "")).replace(",", "").isdigit() else ""
+        timing = f"The program of {hdates_en(g, li)} ran in {' and '.join(g.batches_en({'batches_ta': li['batches_ta']}))} batches{fee}. Timings and fees are announced with each program; you can also call {p_}."
+    else:
+        timing = f"Usually a morning or an evening batch, about two and a half hours a day. Timings and fees are announced with each program; call {p_} to ask."
     return [
         (f"When is the next Isha Yoga class in {n}?", when),
         (f"Where are Isha Yoga classes held in {n}?", where),
-        ("What will I learn in the 7-day program?", "The Isha Yoga program designed by Sadhguru (Inner Engineering) offers tools to run your life with more calm and clarity. At the end you receive initiation into Shambhavi Mahamudra Kriya – a 21-minute practice you can do daily at home."),
-        ("Do I need yoga experience? Who can join?", "No yoga experience is needed. Men and women – students, working professionals, homemakers and seniors – can all join."),
-        ("What are the class timings?", "Usually there is a morning or an evening batch, about two and a half hours a day. The exact time of each program is announced on this page."),
-        ("What are the fees, and how do I register?", f"Fees are announced for each program. Send your details with the form on this page, or call or WhatsApp {p_}."),
-        (f"Are there free yoga classes in {n}?", f"Yes. Isha volunteers conduct free Surya Shakti yoga classes in {n}. To know the next date, register your name on this page or call {p_}."),
-        (f"Are there meditation classes in {n}?", "Yes. The 7-day Isha Yoga program teaches Shambhavi Mahamudra Kriya, a meditation practice. To start free, there is Isha Kriya, a guided meditation by Sadhguru; volunteers can guide you."),
-        ("Are the classes in English?", "The classes are conducted in Tamil. If you need help following in English, tell the volunteer when you register."),
+        ("What are the class timings and fees?", timing),
+        ("Is there a free yoga class here?", f"Yes – the free Surya Shakti class. Register your name on this page or call {p_} to hear the next date."),
+        ("Are the classes in English?", "They are conducted in Tamil. If you need help following in English, tell the volunteer when you register."),
     ]
+
+
+def local_en(g, c):
+    t, perm = name_en(c), c["kind"] == "permanent"
+    ven = g.TF.venues_for(c, g.HIST, g.SATHSANG)
+    held = g.past_held(c)
+    near = g.TF.nearest_permanent(c, g.CENTRES, 3)
+    out = []
+    if perm:
+        served = g.TF.served_towns(c, g.CENTRES)
+        if served:
+            rows = "".join(f'<tr><td><a href="/{P}{g.url(x)}">{x["en"]}</a></td><td>about {d} km</td></tr>' for d, x in served)
+            out.append(f'<h3>Towns that look to this centre</h3><table class="dist"><tr><th>Town</th><th>Distance</th></tr>{rows}</table>')
+        if near:
+            out.append("<p>Other permanent centres: " + ", ".join(f'<a href="/{P}{g.url(x)}">{x["en"]}</a> (about {d} km)' for d, x in near[:2]) + ".</p>")
+    else:
+        rows = "".join(f'<tr><td><a href="/{P}{g.url(x)}">Isha Yoga Center {x["en"]}</a></td><td>about {d} km</td></tr>' for d, x in near)
+        out.append(f"<p>{t} is in {c['district']} district. There is no permanent centre building in the town; programs and Sathsangs are held in a local hall, school or auditorium.</p>")
+        out.append(f'<table class="dist"><tr><th>Nearest permanent centres</th><th>Approx. distance</th></tr>{rows}</table>')
+        ct = g.TF.nearest_class_towns(c, g.CENTRES)
+        if ct:
+            out.append("<p>Other towns nearby where classes are held: " + ", ".join(f'<a href="/{P}{g.url(x)}">{x["en"]}</a> (about {d} km)' for d, x in ct) + ".</p>")
+    if ven:
+        kind = {"ie": "7-day program", "sathsang": "Sathsang"}
+        out.append("<h3>Venues used so far</h3><ul>" + "".join(f"<li>{E(v[1])} <small>({kind.get(v[2], 'program')})</small></li>" for v in ven[:4]) + "</ul>")
+    if held:
+        out.append("<h3>Programs held recently</h3><ul>" + "".join(f"<li>{hdates_en(g, h)} – {ptype_en(g, h['type'])}</li>" for h in held[:4]) + "</ul>")
+    out.append('<p class="src">Distances are approximate road distances; please confirm the venue before you travel.</p>')
+    return "\n".join(out)
+
+
+def nearby_towns(g, c, k=6):
+    """Up to k other towns of the same district, nearest first."""
+    rel = [(g.TF.km(c, x) or 999, x) for x in g.CENTRES if x["district"] == c["district"] and x["slug"] != c["slug"]]
+    return [x for d, x in sorted(rel, key=lambda t: t[0])[:k]]
 
 
 def build_centre(g, c):
@@ -225,11 +280,9 @@ def build_centre(g, c):
     elif perm:
         place = f"""<h2>Centre address</h2><div class="empty">The address of Isha Yoga Center {en} will be added soon. For directions, call <a href="tel:+91{p_}">{g.fmt_phone(p_)}</a>.</div>"""
     else:
-        place = f"""<h2>Where are the classes held?</h2>
-<p>There is no permanent centre in {t}; classes are held in a local marriage hall or community hall. The venue and time of each program are announced on this page.</p>
-{f'<p>Nearest permanent centre: <a href="/{P}{g.url(nearest)}">Isha Yoga Center {nearest["en"]}</a>.</p>' if nearest else ''}"""
+        place = f"""<h2>Where are the classes held in {t}?</h2>"""
 
-    related = [x for x in g.CENTRES if x["district"] == c["district"] and x["slug"] != c["slug"]]
+    related = nearby_towns(g, c)
     rel = "".join(f'<li><a href="/{P}{g.url(x)}"><span>{x["en"]}</span><em class="{"p" if x["kind"] == "permanent" else ""}">{"Permanent centre" if x["kind"] == "permanent" else "Classes"}</em></a></li>' for x in related)
     faqs = centre_faq(g, c)
     schemas = [crumbs(g, [("Isha Yoga West", ""), ("Centres", "isha-yoga-centres/"), (en, path)]), g.faq_schema(faqs)]
@@ -240,9 +293,7 @@ def build_centre(g, c):
 
     near_html = ""
     if near:
-        near_html = f"""<h2 style="margin-top:44px">Yoga classes near {', '.join(near)}</h2>
-<p>People from these places join the Isha Yoga programs, free yoga classes and meditation classes held here – it is their nearest Isha Yoga {'centre' if perm else 'program venue'}. Call {g.fmt_phone(p_)} for the venue and directions.</p>
-<ul class="chips">{"".join(f"<li>{E(x)}</li>" for x in near)}</ul>"""
+        near_html = f"""<p style="margin-top:28px">Yoga classes near {', '.join(near)}: people from these places come to the programs held here.</p>"""
     extra = g.EXTRA.get(c["slug"], "")
     extra = extra[extra.find('<div class="en"'):] if '<div class="en"' in extra else ""
 
@@ -259,42 +310,27 @@ def build_centre(g, c):
 <section class="s"><div class="wrap grid12">
 <div>
 <h2>Upcoming classes in {t}</h2>
-{program_rows(g, ps, "np-" + c["slug"], f"<b>The next class date will be announced soon.</b><br>Register your name with the form on this page – a volunteer will call you when a class is announced in {t}.", show_centre=False)}
-
-<h2 id="free" style="margin-top:44px">Free yoga classes and meditation classes in {t}</h2>
-<p>Isha volunteers conduct <b>free yoga classes in {t}</b> – <b>Surya Shakti</b>, an Isha Hatha Yoga practice that strengthens the body by aligning it with the sun's cycle. Men and women above 7 years and complete beginners can join; there is no fee.</p>
-<ul>
-<li><b>Free Surya Shakti class – {t}:</b> the date, time and venue of the next free class are announced on this page; register your name and a volunteer will call you.</li>
-<li><b>Free yoga classes for ladies:</b> women are welcome; classes are in the morning or the evening.</li>
-<li><b>Meditation classes in {t}:</b> start free with Isha Kriya, a simple guided meditation by Sadhguru; for a deeper practice, learn Shambhavi Mahamudra Kriya in the 7-day Isha Yoga program.</li>
-</ul>
-<p><a href="/{P}free-yoga-classes/">Free yoga classes in all towns →</a></p>
-
-<h2 style="margin-top:44px">The 7-day Isha Yoga program (Inner Engineering)</h2>
-<p>Designed by Sadhguru and known in English as Inner Engineering, the Isha Yoga program teaches, over 7 days, ways to keep the body, mind and emotions in balance. At the end you receive initiation into <b>Shambhavi Mahamudra Kriya</b>. <a href="/{P}isha-yoga-7-day-program/">More about the program</a></p>
-{IE_CARDS}
+{program_rows(g, ps, "np-" + c["slug"], f"<b>The next class date will be announced soon.</b><br>Register your name with the form on this page – a volunteer will call you when a class is announced here.", show_centre=False)}
 
 <div style="margin-top:44px">{place}</div>
+{local_en(g, c)}
 
-<h2 style="margin-top:44px">Who are these yoga classes for?</h2>
-<ul>
-<li><b>Ladies</b> – homemakers and working women are all welcome.</li>
-<li><b>Working professionals</b> – morning or evening batches; choose what fits your class time.</li>
-<li><b>Beginners</b> – no yoga experience is needed.</li>
-<li><b>Anyone wanting to learn meditation</b> – Shambhavi Mahamudra is a meditation practice you continue daily at home.</li>
-</ul>
-<p>Fees: the 7-day program is a paid course; the fee is announced with each program's dates. The Surya Shakti class is free.</p>
+<h2 id="free" style="margin-top:44px">Free yoga classes and meditation classes in {t}</h2>
+<p>The <b>free Surya Shakti class</b> that volunteers conduct is open to everyone above 7 – ladies, homemakers, working professionals and complete beginners; <b>free yoga classes for ladies</b> are announced here too. <b>Meditation classes</b>: start free with Isha Kriya, a guided meditation by Sadhguru. <a href="/{P}free-yoga-classes/">Free yoga classes in all towns →</a></p>
+
+<h2 style="margin-top:44px">The 7-day Isha Yoga program (Inner Engineering)</h2>
+<p>The best known of the Isha yoga courses, designed by Sadhguru, it ends with initiation into <b>Shambhavi Mahamudra Kriya</b>, a meditation practice you continue at home. No yoga experience needed; the fee is announced with each program. <a href="/{P}isha-yoga-7-day-program/">More about the program</a></p>
 {near_html}
 
 <h2 style="margin-top:44px">Frequently asked questions</h2>
 {g.faq_html(faqs)}
-<p class="upd">Updated: <time datetime="{g.TODAY_S}">{g.TODAY.strftime('%-d %B %Y')}</time> · Isha Foundation centre information for {t} – contact number {g.fmt_phone(p_)}</p>
+<p class="upd">Updated: <time datetime="{g.TODAY_S}">{g.TODAY.strftime('%-d %B %Y')}</time> · Isha Foundation centre information – contact number {g.fmt_phone(p_)}</p>
 {extra}
 </div>
 {inquiry(g, c["slug"], f"{t} – hear about the next class")}
 </div></section>
 
-{f'<section class="s alt"><div class="wrap"><h2>Other centres in {c["district"]} district</h2><ul class="towns">{rel}</ul><p><a href="/{P}isha-yoga-centres/">All centres →</a></p></div></section>' if related else ''}
+{f'<section class="s alt"><div class="wrap"><h2>Nearby centres in {c["district"]} district</h2><ul class="towns">{rel}</ul><p><a href="/{P}isha-yoga-centres/">All centres →</a></p></div></section>' if related else ''}
 """
     page(g, path, title, desc, schemas, body, "isha-yoga-centres/", c)
 
